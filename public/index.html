@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>新新幼儿园 - 欠费追踪</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: #f0f2f5;
+  color: #333;
+  padding-bottom: 90px;
+  min-height: 100vh;
+}
+/* ===== Header ===== */
+.header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 24px 16px 28px;
+  text-align: center;
+}
+.header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.header p { font-size: 13px; opacity: 0.9; }
+.header .badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  background: rgba(255,255,255,0.2);
+}
+/* ===== Stats ===== */
+.stats {
+  display: flex;
+  gap: 10px;
+  padding: 0 14px;
+  margin: -18px 0 12px;
+  position: relative;
+  z-index: 2;
+}
+.stat-card {
+  flex: 1;
+  background: white;
+  border-radius: 12px;
+  padding: 14px 8px;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  transition: all 0.2s;
+}
+.stat-card .num { font-size: 22px; font-weight: 700; }
+.stat-card .label { font-size: 11px; color: #888; margin-top: 3px; }
+.stat-card.red .num { color: #ef4444; }
+.stat-card.green .num { color: #22c55e; }
+.stat-card.blue .num { color: #3b82f6; }
+/* ===== Server Status ===== */
+.server-status {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  font-size: 11px;
+  color: #666;
+  background: #f8f9fa;
+  border-bottom: 1px solid #eee;
+}
+.server-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.server-dot.online { background: #22c55e; }
+.server-dot.offline { background: #ef4444; }
+/* ===== Tabs ===== */
+.tabs {
+  display: flex;
+  margin: 0 12px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e5e7eb;
+}
+.tab {
+  flex: 1;
+  padding: 9px 4px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  background: transparent;
+  color: #666;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab.active {
+  background: white;
+  color: #667eea;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+/* ===== Search ===== */
+.search-box {
+  margin: 10px 12px;
+  position: relative;
+}
+.search-box input {
+  width: 100%;
+  padding: 10px 14px 10px 36px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  font-size: 14px;
+  background: white;
+  outline: none;
+  transition: border 0.2s;
+}
+.search-box input:focus { border-color: #667eea; }
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  pointer-events: none;
+}
+/* ===== List ===== */
+.list-container { margin: 0 10px; }
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 14px 14px;
+  margin-bottom: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.2s;
+  animation: fadeIn 0.25s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.card.paid {
+  background: #f0fdf4;
+  border-left: 4px solid #22c55e;
+}
+.card.unpaid {
+  border-left: 4px solid #ef4444;
+}
+.card .avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+.card .info { flex: 1; min-width: 0; }
+.card .name { font-size: 15px; font-weight: 600; }
+.card .amount { font-size: 17px; font-weight: 700; margin-top: 1px; }
+.card.unpaid .amount { color: #ef4444; }
+.card.paid .amount { color: #22c55e; }
+.card .meta { font-size: 11px; color: #999; margin-top: 1px; }
+.card .actions { display: flex; gap: 5px; flex-shrink: 0; }
+.btn {
+  padding: 6px 11px;
+  border: none;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(0.93); }
+.btn-pay { background: #22c55e; color: white; }
+.btn-unpay { background: #f59e0b; color: white; }
+.btn-delete { background: #fee2e2; color: #ef4444; padding: 6px 8px; }
+.btn-edit-num { background: #e0e7ff; color: #667eea; padding: 6px 8px; }
+.btn-add-main {
+  background: #667eea; color: white;
+  padding: 12px 20px; font-size: 15px; font-weight: 600;
+  border-radius: 12px; border: none;
+  display: block; width: calc(100% - 24px);
+  margin: 14px auto 0; text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-add-main:active { opacity: 0.85; }
+/* ===== Log ===== */
+.log-item {
+  background: white;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+.log-item .log-name { font-weight: 600; }
+.log-item .log-amount { color: #22c55e; font-weight: 600; }
+.log-item .log-time { color: #999; font-size: 11px; }
+/* ===== Modal ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  max-width: 360px;
+  animation: modalIn 0.25s ease;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+.modal h3 { font-size: 18px; margin-bottom: 4px; }
+.modal .sub { font-size: 13px; color: #888; margin-bottom: 16px; }
+.modal label { display: block; font-size: 13px; color: #555; margin-bottom: 4px; margin-top: 4px; }
+.modal input, .modal textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+  margin-bottom: 12px;
+  outline: none;
+  font-family: inherit;
+}
+.modal input:focus, .modal textarea:focus { border-color: #667eea; }
+.modal .btn-row { display: flex; gap: 10px; margin-top: 4px; }
+.modal .btn-row .btn { flex: 1; padding: 11px; font-size: 14px; border-radius: 10px; }
+.btn-cancel { background: #e5e7eb; color: #666; }
+.btn-confirm { background: #667eea; color: white; }
+.btn-danger { background: #fee2e2; color: #ef4444; }
+/* ===== Empty state ===== */
+.empty-state {
+  text-align: center;
+  padding: 50px 20px;
+  color: #bbb;
+}
+.empty-state .icon { font-size: 52px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+/* ===== Toast ===== */
+.toast {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.8);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 13px;
+  z-index: 200;
+  animation: toastIn 0.3s ease;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(16px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+/* ===== Bottom actions ===== */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  gap: 10px;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+  z-index: 50;
+}
+.bottom-bar .btn {
+  flex: 1;
+  padding: 11px;
+  font-size: 13px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.btn-import-export { background: #f3f4f6; color: #555; }
+.btn-sync { background: #dbeafe; color: #3b82f6; }
+/* ===== Responsive ===== */
+@media (min-width: 500px) {
+  body { max-width: 480px; margin: 0 auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏫 新新幼儿园</h1>
+  <p>2026年春季期 · 欠费追踪系统</p>
+  <span class="badge" id="statusBadge">加载中...</span>
+</div>
+
+<div class="server-status">
+  <span class="server-dot offline" id="serverDot"></span>
+  <span id="serverText">连接中...</span>
+</div>
+
+<div class="stats">
+  <div class="stat-card red">
+    <div class="num" id="totalUnpaid">0</div>
+    <div class="label">未缴人数</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="num" id="totalAmount">¥0</div>
+    <div class="label">欠费总额</div>
+  </div>
+  <div class="stat-card green">
+    <div class="num" id="totalPaid">0</div>
+    <div class="label">已缴人数</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="unpaid">未缴费</button>
+  <button class="tab" data-tab="all">全部</button>
+  <button class="tab" data-tab="paid">已缴费</button>
+  <button class="tab" data-tab="log">缴费记录</button>
+</div>
+
+<div class="search-box">
+  <span class="search-icon">🔍</span>
+  <input type="text" id="searchInput" placeholder="搜索姓名..." autocomplete="off">
+</div>
+
+<div class="list-container" id="listContainer"></div>
+
+<button class="btn-add-main" id="addBtn">+ 添加欠费人</button>
+
+<div class="bottom-bar">
+  <button class="btn btn-sync" onclick="syncFromServer()">🔄 同步</button>
+  <button class="btn btn-import-export" onclick="showExportModal()">📋 导出/分享</button>
+</div>
+
+<!-- 添加 Modal -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h3>添加欠费人</h3>
+    <div class="sub">输入姓名和欠费金额</div>
+    <label>姓名</label>
+    <input type="text" id="modalName" placeholder="请输入姓名" autocomplete="off">
+    <label>欠费金额（元）</label>
+    <input type="number" id="modalAmount" placeholder="请输入金额" min="1">
+    <div class="btn-row">
+      <button class="btn btn-cancel" onclick="closeAddModal()">取消</button>
+      <button class="btn btn-confirm" onclick="confirmAdd()">确认添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导出 Modal -->
+<div class="modal-overlay" id="exportModal">
+  <div class="modal">
+    <h3>📋 导出 / 分享数据</h3>
+    <div class="sub">复制下面的内容分享给同事，对方粘贴导入即可同步</div>
+    <label>导出数据（复制后发送给同事）</label>
+    <textarea id="exportData" style="width:100%;height:80px;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:12px;font-family:monospace;resize:none;outline:none;margin-bottom:10px" readonly onclick="this.select()"></textarea>
+    <label>导入数据（粘贴同事分享的内容）</label>
+    <textarea id="importData" style="width:100%;height:80px;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:12px;font-family:monospace;resize:none;outline:none;margin-bottom:10px" placeholder="在此粘贴同事分享的数据..."></textarea>
+    <div class="btn-row">
+      <button class="btn btn-cancel" onclick="closeExportModal()">取消</button>
+      <button class="btn btn-confirm" onclick="importData()">导入数据</button>
+    </div>
+    <button class="btn btn-danger" style="width:100%;margin-top:10px" onclick="resetData()">⚠️ 重置所有数据</button>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// 新新幼儿园 · 欠费追踪系统
+// 数据来源：2026年春季Excel（21人）
+// 支持：服务器多人协作 + 本地离线使用
+// ==========================================
+
+// ===== 颜色方案 =====
+const COLORS = [
+  '#667eea', '#764ba2', '#f472b6', '#ef4444', '#f59e0b',
+  '#22c55e', '#14b8a6', '#06b6d4', '#3b82f6', '#8b5cf6',
+  '#ec4899', '#f97316', '#84cc16', '#10b981', '#0ea5e9',
+  '#6366f1', '#a855f7', '#d946ef', '#e11d48', '#d97706',
+  '#059669'
+];
+
+// ===== 数据 =====
+const STORAGE_KEY = 'xinxin_fee_db';
+let data = null;
+let currentTab = 'unpaid';
+let serverOnline = false;
+let syncTimer = null;
+
+// ===== 初始数据（来自Excel，21人）=====
+function getDefaultData() {
+  return {
+    records: [
+      { id: '1', name: '谭可歆', amount: 2300, paid: false, paidAt: null, note: '' },
+      { id: '2', name: '黄俊程', amount: 1600, paid: false, paidAt: null, note: '' },
+      { id: '3', name: '张雨桐', amount: 1600, paid: true, paidAt: '2026-07-26', note: '已缴费' },
+      { id: '4', name: '杨抒晗', amount: 2300, paid: false, paidAt: null, note: '' },
+      { id: '5', name: '谢梓灵', amount: 1500, paid: false, paidAt: null, note: '' },
+      { id: '6', name: '谢江宏', amount: 1600, paid: false, paidAt: null, note: '' },
+      { id: '7', name: '杨意萱', amount: 2300, paid: false, paidAt: null, note: '' },
+      { id: '8', name: '覃欣芮', amount: 1300, paid: false, paidAt: null, note: '' },
+      { id: '9', name: '潘佳年', amount: 2500, paid: false, paidAt: null, note: '' },
+      { id: '10', name: '杨馨菀', amount: 2850, paid: false, paidAt: null, note: '' },
+      { id: '11', name: '谢亦可', amount: 1000, paid: false, paidAt: null, note: '' },
+      { id: '12', name: '张嘉鑫', amount: 700, paid: false, paidAt: null, note: '' },
+      { id: '13', name: '闫景程', amount: 2700, paid: false, paidAt: null, note: '' },
+      { id: '14', name: '谢予阳', amount: 1000, paid: false, paidAt: null, note: '' },
+      { id: '15', name: '吉思远', amount: 1200, paid: false, paidAt: null, note: '' },
+      { id: '16', name: '邓深涵', amount: 2300, paid: false, paidAt: null, note: '' },
+      { id: '17', name: '邓宇阳', amount: 2700, paid: false, paidAt: null, note: '' },
+      { id: '18', name: '张雨宸', amount: 2700, paid: false, paidAt: null, note: '' },
+      { id: '19', name: '潘佳亦', amount: 2600, paid: false, paidAt: null, note: '' },
+      { id: '20', name: '冯雪然', amount: 1600, paid: false, paidAt: null, note: '' },
+      { id: '21', name: '谢诗琪', amount: 1600, paid: false, paidAt: null, note: '' }
+    ],
+    paymentLog: [
+      { name: '张雨桐', amount: 1600, paidAt: '2026-07-26', operator: '系统录入' }
+    ]
+  };
+}
+
+// ===== 本地存储 =====
+function loadLocal() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed.records && parsed.paymentLog) return parsed;
+    }
+  } catch(e) {}
+  return null;
+}
+
+function saveLocal(d) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+  } catch(e) {
+    showToast('本地存储空间不足');
+  }
+}
+
+// ===== 服务器同步 =====
+async function checkServer() {
+  try {
+    const res = await fetch('/api/data', { signal: AbortSignal.timeout(3000) });
+    if (res.ok) {
+      const serverData = await res.json();
+      return serverData;
+    }
+  } catch(e) {}
+  return null;
+}
+
+async function syncFromServer() {
+  const sd = await checkServer();
+  if (sd) {
+    serverOnline = true;
+    document.getElementById('serverDot').className = 'server-dot online';
+    document.getElementById('serverText').textContent = '服务器在线 · 多人协作';
+    data = sd;
+    saveLocal(data);
+    render();
+    showToast('已从服务器同步最新数据');
+  } else {
+    serverOnline = false;
+    document.getElementById('serverDot').className = 'server-dot offline';
+    document.getElementById('serverText').textContent = '服务器未连接（本地模式）';
+    showToast('无法连接服务器，使用本地数据');
+  }
+}
+
+async function pushToServer() {
+  if (!serverOnline) return;
+  try {
+    await fetch('/api/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+  } catch(e) {
+    serverOnline = false;
+    updateServerStatus();
+  }
+}
+
+function updateServerStatus() {
+  const dot = document.getElementById('serverDot');
+  const txt = document.getElementById('serverText');
+  if (serverOnline) {
+    dot.className = 'server-dot online';
+    txt.textContent = '服务器在线 · 多人协作';
+  } else {
+    dot.className = 'server-dot offline';
+    txt.textContent = '服务器未连接（本地模式）';
+  }
+}
+
+// ===== 初次加载 =====
+async function init() {
+  const sd = await checkServer();
+  if (sd) {
+    serverOnline = true;
+    data = sd;
+    saveLocal(data);
+    updateServerStatus();
+  } else {
+    data = loadLocal() || getDefaultData();
+    saveLocal(data);
+    updateServerStatus();
+  }
+  render();
+  // 每30秒自动同步
+  syncTimer = setInterval(async () => {
+    const sd = await checkServer();
+    if (sd) {
+      if (!serverOnline) {
+        serverOnline = true;
+        updateServerStatus();
+      }
+      if (sd.records.length !== data.records.length || sd.paymentLog.length !== data.paymentLog.length) {
+        data = sd;
+        saveLocal(data);
+        render();
+      }
+    } else {
+      if (serverOnline) {
+        serverOnline = false;
+        updateServerStatus();
+      }
+    }
+  }, 30000);
+  document.getElementById('statusBadge').textContent = serverOnline ? '在线协作版' : '本地离线版';
+}
+
+// ===== 渲染 =====
+function render() {
+  if (!data) return;
+  const searchTerm = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  let filtered = data.records.filter(r => {
+    if (searchTerm && !r.name.includes(searchTerm)) return false;
+    if (currentTab === 'unpaid') return !r.paid;
+    if (currentTab === 'paid') return r.paid;
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    if (a.paid !== b.paid) return a.paid ? 1 : -1;
+    return a.name.localeCompare(b.name, 'zh');
+  });
+
+  const unpaidCount = data.records.filter(r => !r.paid).length;
+  const paidCount = data.records.filter(r => r.paid).length;
+  const totalUnpaidAmount = data.records.filter(r => !r.paid).reduce((s, r) => s + r.amount, 0);
+
+  document.getElementById('totalUnpaid').textContent = unpaidCount;
+  document.getElementById('totalAmount').textContent = '¥' + totalUnpaidAmount.toLocaleString();
+  document.getElementById('totalPaid').textContent = paidCount;
+
+  const container = document.getElementById('listContainer');
+
+  if (currentTab === 'log') {
+    if (data.paymentLog.length === 0) {
+      container.innerHTML = '<div class="empty-state"><div class="icon">📋</div><p>暂无缴费记录</p></div>';
+      return;
+    }
+    container.innerHTML = [...data.paymentLog].reverse().map(log => `
+      <div class="log-item">
+        <div>
+          <div class="log-name">${escapeHtml(log.name)}</div>
+          <div class="log-time">${log.paidAt || ''}</div>
+        </div>
+        <div class="log-amount">+¥${(log.amount || 0).toLocaleString()}</div>
+      </div>
+    `).join('');
+    return;
+  }
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="icon">🎉</div><p>' +
+      (searchTerm ? '没有匹配的结果' : '全部清完啦！') + '</p></div>';
+    return;
+  }
+
+  container.innerHTML = filtered.map((r) => {
+    const colorIdx = parseInt(r.id, 36) % COLORS.length;
+    const initial = r.name.charAt(0);
+    return `
+      <div class="card ${r.paid ? 'paid' : 'unpaid'}">
+        <div class="avatar" style="background:${COLORS[colorIdx]}">${initial}</div>
+        <div class="info">
+          <div class="name">${escapeHtml(r.name)}</div>
+          <div class="amount">¥${(r.amount || 0).toLocaleString()}</div>
+          <div class="meta">${r.paid ? '✅ 已缴 ' + (r.paidAt || '') : '⏳ 未缴费'}</div>
+        </div>
+        <div class="actions">
+          ${r.paid
+            ? `<button class="btn btn-unpay" onclick="unpay('${r.id}')">撤销</button>`
+            : `<button class="btn btn-pay" onclick="pay('${r.id}')">缴费</button>`
+          }
+          <button class="btn btn-delete" onclick="del('${r.id}')">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ===== 操作 =====
+function pay(id) {
+  const record = data.records.find(r => r.id === id);
+  if (!record) return;
+  if (confirm(`确认 ${record.name} 已缴纳 ¥${record.amount} ？`)) {
+    record.paid = true;
+    const now = new Date();
+    const time = now.getFullYear() + '-' +
+      String(now.getMonth()+1).padStart(2,'0') + '-' +
+      String(now.getDate()).padStart(2,'0');
+    record.paidAt = time;
+    record.note = '已缴费';
+    data.paymentLog.push({
+      name: record.name,
+      amount: record.amount,
+      paidAt: time,
+      operator: '管理员'
+    });
+    saveLocal(data);
+    pushToServer();
+    render();
+    showToast(`✅ ${record.name} 缴费成功 ¥${record.amount}`);
+  }
+}
+
+function unpay(id) {
+  const record = data.records.find(r => r.id === id);
+  if (!record) return;
+  if (confirm(`确认撤销 ${record.name} 的缴费？`)) {
+    record.paid = false;
+    record.paidAt = null;
+    record.note = '';
+    saveLocal(data);
+    pushToServer();
+    render();
+    showToast(`↩️ 已撤销 ${record.name}`);
+  }
+}
+
+function del(id) {
+  const record = data.records.find(r => r.id === id);
+  if (!record) return;
+  if (confirm(`确定删除 "${record.name}" ？`)) {
+    data.records = data.records.filter(r => r.id !== id);
+    saveLocal(data);
+    pushToServer();
+    render();
+    showToast(`已删除 ${record.name}`);
+  }
+}
+
+// ===== 添加 =====
+function openAddModal() {
+  document.getElementById('modalName').value = '';
+  document.getElementById('modalAmount').value = '';
+  document.getElementById('addModal').classList.add('show');
+  setTimeout(() => document.getElementById('modalName').focus(), 100);
+}
+
+function closeAddModal() {
+  document.getElementById('addModal').classList.remove('show');
+}
+
+function confirmAdd() {
+  const name = document.getElementById('modalName').value.trim();
+  const amount = parseFloat(document.getElementById('modalAmount').value);
+  if (!name) return showToast('请输入姓名');
+  if (!amount || amount <= 0) return showToast('请输入有效金额');
+  const newId = Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+  data.records.push({
+    id: newId, name, amount,
+    paid: false, paidAt: null, note: ''
+  });
+  saveLocal(data);
+  pushToServer();
+  closeAddModal();
+  render();
+  showToast(`已添加 ${name}，欠费 ¥${amount}`);
+}
+
+// ===== 导出/导入 =====
+function showExportModal() {
+  const exportStr = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  document.getElementById('exportData').value = exportStr;
+  document.getElementById('importData').value = '';
+  document.getElementById('exportModal').classList.add('show');
+}
+
+function closeExportModal() {
+  document.getElementById('exportModal').classList.remove('show');
+}
+
+function importData() {
+  const raw = document.getElementById('importData').value.trim();
+  if (!raw) return showToast('请先粘贴要导入的数据');
+  try {
+    const jsonStr = decodeURIComponent(escape(atob(raw)));
+    const imported = JSON.parse(jsonStr);
+    if (!imported.records || !imported.paymentLog) {
+      throw new Error('数据格式错误');
+    }
+    if (confirm(`将导入 ${imported.records.length} 条欠费记录，覆盖当前数据，确认？`)) {
+      data = imported;
+      saveLocal(data);
+      pushToServer();
+      closeExportModal();
+      render();
+      showToast(`导入成功！共 ${data.records.length} 条记录`);
+    }
+  } catch(e) {
+    showToast('数据格式错误，请检查是否复制完整');
+  }
+}
+
+function resetData() {
+  if (confirm('确定要恢复为初始数据吗？当前数据将丢失！')) {
+    data = getDefaultData();
+    saveLocal(data);
+    pushToServer();
+    closeExportModal();
+    render();
+    showToast('已恢复初始数据（21人，总欠费 39950元）');
+  }
+}
+
+// ===== 事件绑定 =====
+document.getElementById('addBtn').addEventListener('click', openAddModal);
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+    currentTab = this.dataset.tab;
+    render();
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input', render);
+document.getElementById('searchInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') { this.value = ''; render(); }
+});
+
+document.getElementById('modalName').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') document.getElementById('modalAmount').focus();
+});
+document.getElementById('modalAmount').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') confirmAdd();
+});
+
+document.getElementById('addModal').addEventListener('click', function(e) {
+  if (e.target === this) closeAddModal();
+});
+document.getElementById('exportModal').addEventListener('click', function(e) {
+  if (e.target === this) closeExportModal();
+});
+
+// ===== Toast =====
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2000);
+}
+
+// ===== 启动 =====
+init();
+</script>
+</body>
+</html>

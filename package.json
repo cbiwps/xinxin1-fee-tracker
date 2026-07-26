@@ -1,0 +1,12 @@
+{
+  "name": "xinxin-fee-tracker",
+  "version": "1.0.0",
+  "description": "新新幼儿园欠费追踪系统",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
