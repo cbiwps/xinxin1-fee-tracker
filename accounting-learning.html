@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>计学典 · 初级会计职称备考学习</title>
+<style>
+  :root{
+    --ink:#1c1a17;
+    --ink-soft:#4a463f;
+    --ink-faint:#8a8378;
+    --paper:#f4efe4;
+    --paper-warm:#ece4d3;
+    --card:#faf6ec;
+    --vermillion:#b33a2b;
+    --vermillion-deep:#8f2a1e;
+    --gold:#b8893b;
+    --gold-bright:#d9a94f;
+    --teal:#2f5d50;
+    --line:#d8cfbc;
+    --shadow:0 18px 50px -18px rgba(40,32,18,.35);
+    --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+    --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--serif);
+    color:var(--ink);
+    background:var(--paper);
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(184,137,59,.06), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(179,58,43,.05), transparent 45%),
+      url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h120v120H0z' fill='none'/%3E%3Cpath d='M0 60h120M60 0v120' stroke='%231c1a17' stroke-opacity='.035' stroke-width='1'/%3E%3C/svg%3E");
+    min-height:100vh;
+  }
+  /* ===== Top bar ===== */
+  header{
+    position:sticky;top:0;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 28px;height:64px;
+    background:rgba(244,239,228,.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
+  .brand-seal{
+    width:38px;height:38px;background:var(--vermillion);color:#fdf6e9;
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:700;border-radius:6px;
+    box-shadow:2px 2px 0 var(--vermillion-deep);
+    transform:rotate(-3deg);
+  }
+  .brand-name{font-size:19px;font-weight:700;letter-spacing:2px}
+  .brand-sub{font-family:var(--sans);font-size:10.5px;color:var(--ink-faint);letter-spacing:1px}
+  .header-right{display:flex;align-items:center;gap:20px}
+  .progress-badge{
+    font-family:var(--sans);font-size:12px;color:var(--ink-soft);
+    display:flex;align-items:center;gap:8px;
+    background:var(--card);border:1px solid var(--line);
+    padding:6px 14px;border-radius:999px;
+  }
+  .progress-badge b{color:var(--vermillion);font-size:13px}
+  /* ===== Layout ===== */
+  .shell{display:grid;grid-template-columns:280px 1fr;gap:0;max-width:1280px;margin:0 auto;min-height:calc(100vh - 64px)}
+  aside{
+    border-right:1px solid var(--line);
+    padding:26px 18px 60px;
+    position:sticky;top:64px;height:calc(100vh - 64px);
+    overflow-y:auto;
+  }
+  main{padding:34px 44px 90px;min-height:calc(100vh - 64px)}
+  /* ===== Sidebar ===== */
+  .subject-label{
+    font-family:var(--sans);font-size:11px;letter-spacing:2px;color:var(--gold);
+    font-weight:700;margin:18px 6px 8px;text-transform:uppercase;
+  }
+  .chapter-item{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 12px;margin:2px 0;
+    border-radius:8px;cursor:pointer;
+    font-size:14.5px;color:var(--ink-soft);
+    transition:all .18s;border-left:3px solid transparent;
+  }
+  .chapter-item:hover{background:var(--paper-warm);color:var(--ink)}
+  .chapter-item.active{
+    background:var(--card);color:var(--ink);font-weight:700;
+    border-left-color:var(--vermillion);
+    box-shadow:inset 0 0 0 1px var(--line);
+  }
+  .chapter-item .dot{
+    width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink-faint);
+    flex-shrink:0;
+  }
+  .chapter-item.done .dot{background:var(--teal);border-color:var(--teal)}
+  .chapter-item.active .dot{border-color:var(--vermillion)}
+  .home-btn{
+    display:flex;align-items:center;gap:10px;width:100%;
+    padding:10px 12px;border-radius:8px;cursor:pointer;
+    font-size:14.5px;color:var(--ink-soft);
+    background:none;border:1px dashed var(--line);
+  }
+  .home-btn:hover{background:var(--paper-warm);color:var(--ink)}
+  /* ===== Views ===== */
+  .view{display:none;animation:fadeUp .45s ease both}
+  .view.show{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  /* ===== Home hero ===== */
+  .hero{
+    background:linear-gradient(135deg,#221f1a 0%,#3a3226 60%,#4a3d28 100%);
+    color:#f2ead9;border-radius:16px;padding:52px 48px;
+    position:relative;overflow:hidden;margin-bottom:34px;
+    box-shadow:var(--shadow);
+  }
+  .hero::after{
+    content:"计";position:absolute;right:-20px;bottom:-50px;
+    font-size:220px;font-weight:900;color:rgba(217,169,79,.12);
+    line-height:1;pointer-events:none;
+  }
+  .hero h1{font-size:36px;letter-spacing:3px;margin-bottom:14px}
+  .hero h1 em{color:var(--gold-bright);font-style:normal}
+  .hero p{font-family:var(--sans);font-size:14px;line-height:1.9;color:#cfc4a9;max-width:560px}
+  .hero-tags{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+  .hero-tag{
+    font-family:var(--sans);font-size:12px;padding:6px 14px;
+    border:1px solid rgba(217,169,79,.4);border-radius:999px;color:var(--gold-bright);
+  }
+  .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:34px}
+  .stat-card{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:20px 22px;position:relative;overflow:hidden;
+  }
+  .stat-card .num{font-size:30px;font-weight:900;color:var(--vermillion)}
+  .stat-card .lbl{font-family:var(--sans);font-size:12px;color:var(--ink-faint);margin-top:4px}
+  .stat-card .bar{height:4px;background:var(--paper-warm);border-radius:99px;margin-top:12px;overflow:hidden}
+  .stat-card .bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .6s}
+  .section-title{
+    font-size:21px;font-weight:700;margin:36px 0 18px;
+    display:flex;align-items:center;gap:12px;letter-spacing:1px;
+  }
+  .section-title::before{content:"";width:5px;height:22px;background:var(--vermillion);border-radius:2px}
+  .section-title small{font-family:var(--sans);font-size:12px;color:var(--ink-faint);font-weight:400}
+  .subject-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .subject-card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:28px;cursor:pointer;transition:all .25s;position:relative;
+  }
+  .subject-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--gold)}
+  .subject-card .icon{font-size:30px;margin-bottom:12px}
+  .subject-card h3{font-size:19px;letter-spacing:1px;margin-bottom:6px}
+  .subject-card .exam-note{font-family:var(--sans);font-size:12px;color:var(--ink-faint);margin-bottom:14px}
+  .subject-card p{font-size:13.5px;line-height:1.8;color:var(--ink-soft)}
+  .subject-card .chap-count{
+    margin-top:16px;font-family:var(--sans);font-size:12px;color:var(--gold);font-weight:700;
+  }
+  /* ===== Article page ===== */
+  .breadcrumb{font-family:var(--sans);font-size:12.5px;color:var(--ink-faint);margin-bottom:16px}
+  .breadcrumb a{color:var(--vermillion);cursor:pointer;text-decoration:none}
+  .article{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:44px 52px;box-shadow:var(--shadow);
+  }
+  .article .ch-no{
+    font-family:var(--sans);font-size:12px;letter-spacing:3px;color:var(--gold);font-weight:700;
+  }
+  .article h1{font-size:30px;letter-spacing:2px;margin:10px 0 6px}
+  .article .ch-intro{font-family:var(--sans);font-size:13.5px;color:var(--ink-faint);margin-bottom:30px;line-height:1.8}
+  .article h2{
+    font-size:21px;margin:36px 0 14px;padding-left:14px;
+    border-left:4px solid var(--vermillion);letter-spacing:1px;
+  }
+  .article h3{font-size:16.5px;margin:22px 0 10px;color:var(--vermillion-deep)}
+  .article p{font-size:15px;line-height:2.05;margin-bottom:12px;color:var(--ink)}
+  .article ul,.article ol{margin:0 0 14px 24px;line-height:2.0;font-size:15px}
+  .article li{margin-bottom:4px}
+  .article strong{color:var(--vermillion-deep)}
+  .callout{
+    background:#fbf3e0;border:1px solid #e6d5a8;border-left:4px solid var(--gold);
+    border-radius:8px;padding:16px 20px;margin:18px 0;
+  }
+  .callout .tt{font-family:var(--sans);font-size:12px;font-weight:700;color:var(--gold);letter-spacing:2px;margin-bottom:6px}
+  .callout p{font-size:13.5px;line-height:1.9;margin:0}
+  .exam-tip{
+    background:#f7e9e6;border:1px solid #ecc5bf;border-left:4px solid var(--vermillion);
+    border-radius:8px;padding:16px 20px;margin:18px 0;
+  }
+  .exam-tip .tt{font-family:var(--sans);font-size:12px;font-weight:700;color:var(--vermillion);letter-spacing:2px;margin-bottom:6px}
+  .exam-tip p,.exam-tip li{font-size:13.5px;line-height:1.9}
+  table.acct{
+    width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px;
+    font-family:var(--sans);background:var(--paper);
+  }
+  table.acth,table.acct td{border:1px solid var(--line);padding:9px 12px;text-align:left}
+  table.acct th{background:var(--paper-warm);font-weight:700;font-size:12.5px;letter-spacing:1px}
+  .mnemonic{
+    background:#e8efe9;border:1px solid #c4d6c8;border-left:4px solid var(--teal);
+    border-radius:8px;padding:16px 20px;margin:18px 0;
+  }
+  .mnemonic .tt{font-family:var(--sans);font-size:12px;font-weight:700;color:var(--teal);letter-spacing:2px;margin-bottom:6px}
+  .mnemonic p{font-size:14px;line-height:1.9;margin:0}
+  .article-nav{display:flex;justify-content:space-between;margin-top:40px;gap:14px}
+  .article-nav button{
+    flex:1;padding:14px 18px;border-radius:10px;cursor:pointer;
+    font-family:var(--serif);font-size:14px;
+    background:var(--paper-warm);border:1px solid var(--line);color:var(--ink-soft);
+    transition:all .2s;text-align:left;
+  }
+  .article-nav button:hover{background:var(--vermillion);color:#fff;border-color:var(--vermillion)}
+  .article-nav button .dir{font-family:var(--sans);font-size:11px;display:block;margin-bottom:4px;opacity:.7}
+  .done-toggle{
+    margin-top:30px;display:flex;align-items:center;gap:12px;
+    background:none;border:none;cursor:pointer;font-family:var(--serif);font-size:15px;color:var(--teal);
+  }
+  .done-toggle .box{
+    width:22px;height:22px;border:2px solid var(--teal);border-radius:6px;
+    display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;
+  }
+  .done-toggle.on .box{background:var(--teal)}
+  .done-toggle.on{color:var(--teal)}
+  /* ===== Responsive ===== */
+  @media(max-width:900px){
+    .shell{grid-template-columns:1fr}
+    aside{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}
+    main{padding:22px 16px 60px}
+    .hero{padding:34px 24px}
+    .hero h1{font-size:26px}
+    .stats-row{grid-template-columns:1fr 1fr}
+    .subject-grid{grid-template-columns:1fr}
+    .article{padding:26px 22px}
+    header{padding:0 14px}
+    .brand-sub{display:none}
+  }
+  ::-webkit-scrollbar{width:8px}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" onclick="goHome()">
+    <div class="brand-seal">计</div>
+    <div>
+      <div class="brand-name">计学典</div>
+      <div class="brand-sub">初级会计职称 · 备考精讲</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="progress-badge">已完成 <b id="hdrDone">0</b> / <span id="hdrTotal">0</span> 章</div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside id="sidebar"></aside>
+  <main id="main"></main>
+</div>
+
+<script>
+/* ==================== 知识数据 ==================== */
+const DATA = [
+  {
+    id:"practice",
+    name:"初级会计实务",
+    icon:"📒",
+    note:"科目一 · 考试时长105分钟",
+    desc:"以会计确认、计量、记录和报告为主线，涵盖资产、负债、所有者权益、收入费用利润、产品成本与政府会计，是初级职称考试的重中之重。",
+    chapters:[
+      {
+        id:"p1",
+        title:"会计概述",
+        intro:"本章是全书的基石，搭建会计语言的底层框架：对象、基本假设、信息质量要求、会计等式与借贷记账法。每年必考，是理解后续所有章节的钥匙。",
+        blocks:[
+          {type:"h2",t:"一、会计的概念与基本职能"},
+          {type:"p",t:"<strong>会计</strong>是以货币为主要计量单位，采用专门方法和程序，对企业和行政事业单位的经济活动进行完整的、连续的、系统的核算和监督，以提供经济信息和反映受托责任履行情况为主要目的的经济管理活动。"},
+          {type:"p",t:"会计的两大基本职能是<strong>核算（反映）</strong>与<strong>监督（控制）</strong>。核算是最基本的职能，监督包括对经济活动真实性、合法性和合理性的审查。两者相辅相成：核算是监督的基础，监督是核算的质量保障。"},
+          {type:"callout",tt:"教材原话记忆",body:"会计对象是指会计核算和监督的内容，具体是指社会再生产过程中能以货币表现的经济活动，即<strong>资金运动</strong>。资金运动包括资金投入、资金循环与周转（运用）、资金退出三个阶段。"},
+          {type:"h2",t:"二、会计基本假设（四大前提）"},
+          {type:"table",head:["假设","含义","记忆要点"],rows:[
+            ["会计主体","会计所核算和监督的特定单位","界定空间范围；法律主体必然是会计主体，会计主体不一定是法律主体"],
+            ["持续经营","在可预见的将来按当前规模继续经营下去","界定时间范围，是计提折旧、摊销的前提"],
+            ["会计分期","将持续经营期间划分为连续相等的期间","产生了权责发生制与收付实现制的区别"],
+            ["货币计量","以货币作为主要计量单位","我国应以人民币为记账本位币"]
+          ]},
+          {type:"mnemonic",tt:"速记口诀",body:"「主体分空间，持续分时间，分期出权责，货币当尺子」——四个假设一句话串起空间、时间、计量三个维度。"},
+          {type:"h2",t:"三、会计基础：权责发生制 vs 收付实现制"},
+          {type:"table",head:["项目","权责发生制","收付实现制"],rows:[
+            ["确认标准","以权利和责任的发生为标志","以实际收到或付出款项为标志"],
+            ["适用范围","企业会计","政府会计中的预算会计"],
+            ["本月预收下月货款","本月不确认收入","本月确认为收入"]
+          ]},
+          {type:"exam-tip",tt:"历年高频考点",body:"企业应当以<strong>权责发生制</strong>为基础进行会计确认、计量和报告。判断某笔款项应归属于哪一期收入或费用，是每年客观题的固定考点。"},
+          {type:"h2",t:"四、会计信息质量要求（八项）"},
+          {type:"p",t:"可靠性、相关性、可理解性、可比性、实质重于形式、重要性、谨慎性、及时性。"},
+          {type:"mnemonic",tt:"速记口诀",body:"「三可一相，始（实）终（重）谨及」——即可靠、可比、可理解、相关；实质重于形式、重要性、谨慎性、及时性。"},
+          {type:"callout",tt:"经典实例辨析",body:"① 融资租入固定资产视同自有资产计提折旧 → <strong>实质重于形式</strong>；② 不高估资产收益、不低估负债费用（如计提坏账准备）→ <strong>谨慎性</strong>；③ 同一企业不同时期、不同企业同一时期口径一致 → <strong>可比性</strong>。"},
+          {type:"h2",t:"五、会计等式与会计要素"},
+          {type:"p",t:"静态等式：<strong>资产 = 负债 + 所有者权益</strong>（资产负债表的基石）；动态等式：<strong>收入 − 费用 = 利润</strong>（利润表的基石）。"},
+          {type:"table",head:["类别","六项要素","来源"],rows:[
+            ["反映财务状况（时点数）","资产、负债、所有者权益","资产负债表"],
+            ["反映经营成果（时期数）","收入、费用、利润","利润表"]
+          ]},
+          {type:"exam-tip",tt:`必背结论",body:"任何经济业务的发生都不会破坏会计等式的平衡关系。例如：从银行提取现金，是资产内部一增一减，等式两边总额不变。考试常给四笔业务让你判断对等式的影响。`}
+        ]
+      },
+      {
+        id:"p2",
+        title:"会计科目与借贷记账法",
+        intro:"本章是《初级会计实务》最核心的操作工具章。科目是账户的名称，借贷记账法是记账的语言，务必练到条件反射。",
+        blocks:[
+          {type:"h2",t:"一、会计科目与账户"},
+          {type:"p",t:"会计科目按反映的经济内容分为：<strong>资产类、负债类、共同类、所有者权益类、成本类、损益类</strong>六大类。按提供信息的详细程度，分为总分类科目（一级）与明细分类科目。"},
+          {type:"h2",t:"二、借贷记账法的账户结构（核心中的核心）"},
+          {type:"table",head:["账户类别","借方","贷方","余额方向"],rows:[
+            ["资产类","增加","减少","借方"],
+            ["成本类","增加","减少/结转","借方"],
+            ["费用（损益）类","增加","减少/结转","一般无余额"],
+            ["负债类","减少","增加","贷方"],
+            ["所有者权益类","减少","增加","贷方"],
+            ["收入（损益）类","减少/结转","增加","一般无余额"]
+          ]},
+          {type:"mnemonic",tt:"速记口诀",body:"<strong>「资成费，借增贷减；负所收，贷增借减」</strong>。资产、成本、费用三兄弟站在借方这边增加；负债、所有者权益、收入三姐妹站在贷方那边增加。"},
+          {type:"callout",tt:"易错提醒",body:"「坏账准备」「累计折旧」「累计摊销」是资产类的<strong>备抵科目</strong>，记账方向与被调整的资产相反——贷方记增加，借方记减少。考试常设陷阱。"},
+          {type:"h2",t:"三、借贷记账法的记账规则与试算平衡"},
+          {type:"p",t:"记账规则：<strong>有借必有贷，借贷必相等</strong>。每笔业务至少涉及两个账户，借方合计金额 = 贷方合计金额。"},
+          {type:"p",t:"试算平衡包括发生额试算平衡（全部账户借方发生额合计=贷方发生额合计）和余额试算平衡（全部账户借方余额合计=贷方余额合计）。"},
+          {type:"exam-tip",tt:`经典陷阱",body:"试算平衡了，账户记录<strong>不一定完全正确</strong>。下列错误不影响平衡：①漏记某项业务；②重记某项业务；③借贷方向颠倒；④记错无关账户；⑤多记少记金额相互抵消。`}
+        ]
+      },
+      {
+        id:"p3",
+        title:"资产（货币资金与应收款项）",
+        intro:"资产是实务科目分值最高的一章，按流动性逐层展开：货币资金、应收及预付款项、存货、固定资产、无形资产。本章聚焦前两类。",
+        blocks:[
+          {type:"h2",t:"一、库存现金与银行存款"},
+          {type:"p",t:"现金清查中，如发现现金短缺或溢余，先通过<strong>「待处理财产损溢」</strong>科目过渡。短缺无法查明原因的计入<strong>管理费用</strong>；溢余无法查明原因的计入<strong>营业外收入</strong>。"},
+          {type:"table",head:["情形","借方科目","贷方科目"],rows:[
+            ["现金短缺、责任人赔偿","其他应收款","待处理财产损溢"],
+            ["现金短缺、无法查明","管理费用","待处理财产损溢"],
+            ["现金溢余、应支付给他人","待处理财产损溢","其他应付款"],
+            ["现金溢余、无法查明","待处理财产损溢","营业外收入"]
+          ]},
+          {type:"h2",t:"二、应收款项与坏账准备"},
+          {type:"p",t:"企业应当在资产负债表日对应收款项的账面价值进行检查，预期信用损失计提<strong>坏账准备</strong>。账务处理三步走："},
+          {type:"ol",items:["计提坏账：借「信用减值损失」，贷「坏账准备」；","实际发生坏账：借「坏账准备」，贷「应收账款」；","已核销又收回：借「应收账款」，贷「坏账准备」；同时借「银行存款」，贷「应收账款」。"]},
+          {type:"exam-tip",tt:"计算必考",body:"当期应计提的坏账准备 = 期末应收款项余额 × 计提比例 −（或＋）计提前「坏账准备」贷方（借方）余额。期末「坏账准备」一定是贷方余额。"},
+          {type:"h2",t:"三、其他应收款的核算范围"},
+          {type:"p",t:`包括：应收的各种赔款罚款、应收出租包装物租金、应向职工收取的垫付款项、存出保证金（如租入包装物支付的押金）、拨付的备用金等。注意：<strong>商业汇票走「应收票据」，不在这里</strong>。`}
+        ]
+      },
+      {
+        id:"p4",
+        title:"资产（存货）",
+        intro:"存货的成本确定、发出计价方法与材料成本差异核算是本章三大高频考点。",
+        blocks:[
+          {type:"h2",t:"一、存货的初始成本"},
+          {type:"p",t:"存货成本 = <strong>采购成本</strong>（买价＋运杂费＋运输途中合理损耗＋入库前挑选整理费）＋<strong>加工成本</strong>（直接材料＋直接人工＋分摊的制造费用）＋使存货达到目前场所和状态的其他支出。"},
+          {type:"callout",tt:"不计入存货成本",body:"① 非正常消耗的直接材料、人工和制造费用；② 仓储费用（生产过程中为达到下一个生产阶段必需的仓储费除外）；③ 不能归属于使存货达到目前场所和状态的其他支出。"},
+          {type:"h2",t:"二、发出存货的计价方法"},
+          {type:"table",head:["方法","要点","适用/特点"],rows:[
+            ["先进先出法","先购入的先发出","物价上涨时高估当期利润与期末存货"],
+            ["月末一次加权平均法","月末一次计算单价","简化，但平时无法掌握发出成本"],
+            ["移动加权平均法","每次进货重新算单价","及时，但工作量大"],
+            ["个别计价法","逐一辨认","珠宝、房产等贵重、不可替代存货"]
+          ]},
+          {type:"h2",t:"三、计划成本法：材料成本差异"},
+          {type:"p",t:"采用计划成本核算时，「原材料」科目按计划成本记账，实际与计划的差异计入<strong>「材料成本差异」</strong>。超支差异（实际＞计划）记借方，节约差异记贷方。"},
+          {type:"mnemonic",tt:"核心公式",body:"<strong>材料成本差异率 =（期初差异＋本期购入差异）÷（期初计划成本＋本期购入计划成本）×100%</strong>；发出材料应负担的差异 = 发出材料计划成本 × 差异率。节约差异率用负号表示。"},
+          {type:"exam-tip",tt:`高频计算",body:"期末结存材料实际成本 = 结存材料计划成本 ×（1 ± 材料成本差异率）。题目若给的是「借方余额」表示超支，「贷方余额」表示节约，方向判断错则全盘皆错。`}
+        ]
+      },
+      {
+        id:"p5",
+        title:"资产（固定资产与无形资产）",
+        intro:"固定资产折旧是计算题主战场：折旧范围、四种折旧方法、处置与清查的损益去向。",
+        blocks:[
+          {type:"h2",t:"一、固定资产的取得与折旧范围"},
+          {type:"p",t:"外购固定资产成本 = 购买价款＋相关税费＋使固定资产达到预定可使用状态前所发生的可归属于该项资产的运输费、装卸费、安装费和专业人员服务费等。"},
+          {type:"p",t:"折旧范围：<strong>除已提足折旧仍继续使用的固定资产和单独计价入账的土地外，企业应对所有固定资产计提折旧</strong>。当月增加的固定资产当月不提折旧，从下月起计提；当月减少的固定资产当月照提折旧，从下月起停提。"},
+          {type:"h2",t:"二、四种折旧方法"},
+          {type:"table",head:["方法","计算公式（要点）","特点"],rows:[
+            ["年限平均法","年折旧额 =（原价−预计净残值）÷预计使用年限","每期相等"],
+            ["工作量法","单位工作量折旧额 =（原价−净残值）÷总工作量","按使用强度"],
+            ["双倍余额递减法","年折旧率 = 2÷预计使用年限；最后两年改直线法","前期多提，不考虑净残值"],
+            ["年数总和法","年折旧率 = 尚可使用年限÷年数总和","前期多提，考虑净残值"]
+          ]},
+          {type:"exam-tip",tt:"计算步骤模板",body:"双倍余额递减法口诀：「<strong>初年不扣残值，末年直线倒挤</strong>」。以5年为例：前三年用 2/5 的双倍率乘账面净值（原值−累计折旧），最后两年用（账面净值−净残值）÷2平均。"},
+          {type:"h2",t:"三、固定资产处置的账务处理"},
+          {type:"p",t:"通过<strong>「固定资产清理」</strong>科目归集：转入清理、收到价款/残料、支付清理费用均过此科目，清理完毕后的净损益转入<strong>「资产处置损益」</strong>（正常出售转让）或<strong>「营业外收支」</strong>（报废毁损、自然灾害）。"},
+          {type:"h2",t:"四、无形资产"},
+          {type:"p",t:`无形资产（专利权、商标权、著作权、土地使用权等）<strong>使用寿命有限的应摊销</strong>，残值视为零，摊销额一般计入当期损益（管理费用等）；<strong>使用寿命不确定的不摊销，但至少每年减值测试</strong>。自行研发区分研究阶段（费用化，计入管理费用）与开发阶段（满足条件资本化）。`}
+        ]
+      },
+      {
+        id:"p6",
+        title:"负债",
+        intro:"短期借款、应付账款、应付职工薪酬与应交税费构成负债章主线，其中薪酬的四步分录每年必考。",
+        blocks:[
+          {type:"h2",t:"一、短期借款与应付及预收款项"},
+          {type:"p",t:"短期借款利息通过<strong>「应付利息」</strong>科目核算，借记「财务费用」，贷记「应付利息」。应付账款入账金额按<strong>价款＋增值税进项税额＋供货方代垫运杂费</strong>；存在现金折扣时，按扣除折扣前总额入账，实际享受的折扣冲减「财务费用」。"},
+          {type:"h2",t:"二、应付职工薪酬（四步分录法）"},
+          {type:"ol",items:["计提（谁受益谁承担）：借「生产成本/制造费用/管理费用/销售费用」，贷「应付职工薪酬」；","发放：借「应付职工薪酬」，贷「银行存款」「其他应收款（代扣房租）」「应交税费—应交个人所得税」；","代扣代缴个税：借「应交税费—应交个人所得税」，贷「银行存款」；","非货币性福利：按公允价值计量，自产产品发放给职工的还要视同销售确认收入、结转成本。"]},
+          {type:"h2",t:"三、应交增值税"},
+          {type:"p",t:`一般纳税人设置「应交税费—应交增值税」，下设进项税额、销项税额、已交税金、进项税额转出等专栏。<strong>购进货物改变用途（用于集体福利、个人消费、非正常损失）时，进项税额要转出</strong>，贷记「应交税费—应交增值税（进项税额转出）」。`}
+        ]
+      },
+      {
+        id:"p7",
+        title:"所有者权益",
+        intro:"实收资本（股本）、资本公积、留存收益三大块，重点是利润分配的顺序与分录。",
+        blocks:[
+          {type:"h2",t:"一、实收资本与资本公积"},
+          {type:"p",t:"接受投资者出资：按其在注册资本中所占份额计入「实收资本」，<strong>超出部分计入「资本公积—资本溢价」</strong>。股份有限公司发行股票溢价，溢价部分计入「资本公积—股本溢价」，发行手续费、佣金等冲减溢价。"},
+          {type:"h2",t:"二、留存收益与利润分配"},
+          {type:"p",t:"留存收益 = <strong>盈余公积 ＋ 未分配利润</strong>。公司当年实现净利润的分配顺序：① 弥补以前年度亏损；② 提取法定盈余公积（按净利润10%提取，累计达注册资本50%可不再提取）；③ 提取任意盈余公积；④ 向投资者分配利润。"},
+          {type:"mnemonic",tt:"分录速记",body:"结转净利润：借「本年利润」，贷「利润分配—未分配利润」（亏损反向）。提取公积：借「利润分配—提取法定盈余公积」，贷「盈余公积」；年末将「利润分配」各明细科目全部转入「未分配利润」明细。"},
+          {type:"exam-tip",tt:`易错点",body:"「利润分配—未分配利润」年末只有这一个明细有余额，其他明细必须转平。盈余公积可用于弥补亏损、转增资本、扩大生产经营，<strong>不得用于发放奖金</strong>。`}
+        ]
+      },
+      {
+        id:"p8",
+        title:"收入、费用和利润",
+        intro:"新收入准则下五步法模型是本章灵魂；期间费用三兄弟（销管财）的区分与营业利润公式为必背。",
+        blocks:[
+          {type:"h2",t:"一、收入确认的五步法"},
+          {type:"ol",items:["识别与客户订立的合同；","识别合同中的单项履约义务；","确定交易价格；","将交易价格分摊至各单项履约义务；","履行各单项履约义务时确认收入（某一时点 or 某一时段）。"]},
+          {type:"p",t:"在某一时段内履行履约义务的三种情形（满足其一）：①客户在企业履约的同时取得并消耗经济利益；②客户能控制在建商品；③商品不可替代且企业有权就累计已完成部分收款。否则在<strong>某一时点（控制权转移时点）</strong>确认收入。"},
+          {type:"h2",t:"二、期间费用：销售/管理/财务"},
+          {type:"table",head:["科目","典型开支"],rows:[
+            ["销售费用","广告费、展览费、销售部门人员薪酬、专设销售机构经费、商品维修费、预计产品质量保证损失"],
+            ["管理费用","行政部门薪酬、董事会费、咨询费、诉讼费、业务招待费、房产税、印花税、车船税、土地使用税"],
+            ["财务费用","利息支出（减利息收入）、汇兑损益、银行手续费、现金折扣"]
+          ]},
+          {type:"h2",t:"三、利润的层次公式（必背）"},
+          {type:"mnemonic",tt:"三层利润",body:"<strong>营业利润 = 营业收入−营业成本−税金及附加−销售费用−管理费用−研发费用−财务费用＋其他收益＋投资收益＋净敞口套期收益＋公允价值变动收益−信用减值损失−资产减值损失＋资产处置收益</strong>；利润总额 = 营业利润＋营业外收入−营业外支出；净利润 = 利润总额−所得税费用。"},
+          {type:"callout",tt:`营业外收支清单",body:"营业外收入：非流动资产毁损报废利得、盘盈利得、捐赠利得、无法支付的应付账款。营业外支出：非流动资产毁损报废损失、盘亏损失、公益性捐赠支出、罚款支出、自然灾害损失。<strong>注意：出售固定资产的损益走「资产处置损益」，不在营业外</strong>。`}
+        ]
+      },
+      {
+        id:"p9",
+        title:"产品成本核算",
+        intro:"辅助生产费用分配、完工与在产品之间的分配（约当产量法）是本章两大计算重点。",
+        blocks:[
+          {type:"h2",t:"一、成本项目与归集"},
+          {type:"p",t:"制造业成本项目一般包括<strong>直接材料、直接人工、制造费用</strong>。「制造费用」是车间发生的间接费用（机物料消耗、车间管理人员薪酬、折旧、办公费等），月末按一定标准分配转入各产品生产成本。"},
+          {type:"h2",t:"二、生产费用在完工产品与在产品之间的分配"},
+          {type:"p",t:"约当产量法：将月末在产品数量按其完工程度折算为相当于完工产品的数量，再按比例分配。"},
+          {type:"mnemonic",tt:"约当产量三步",body:"① 在产品约当产量 = 在产品数量 × 完工程度；② 单位成本 =（月初在产品成本＋本月生产费用）÷（完工产品产量＋在产品约当产量）；③ 完工产品成本 = 完工产量 × 单位成本；在产品成本 = 约当产量 × 单位成本。<strong>原材料若开工时一次投入，则材料费用按产量分配，不折算约当产量</strong>。"},
+          {type:"exam-tip",tt:`易失分点",body:"分配标准的选择：机器工时比例法适合机械化程度相近的车间；生产工时比例法是最常用的基准。题目问「哪种方法会使各月成本忽高忽低」——答案通常是<strong>按年度计划分配率分配法（制造费用）</strong>。`}
+        ]
+      },
+      {
+        id:"p10",
+        title:"政府会计基础",
+        intro:"本章占分较少（约5–8分），性价比高的背记章：双体系、双基础、双报告。",
+        blocks:[
+          {type:"h2",t:"一、政府会计的「双体系」"},
+          {type:"table",head:["维度","财务会计","预算会计"],rows:[
+            ["核算基础","权责发生制","收付实现制"],
+            ["要素","资产、负债、净资产、收入、费用","预算收入、预算支出、预算结余"],
+            ["报告","财务报告","决算报告"]
+          ]},
+          {type:"p",t:"政府会计主体对纳入年度部门预算管理的现金收支业务，在进行财务会计核算的同时<strong>应当进行预算会计核算</strong>（即「平行记账」）；其他业务仅需进行财务会计核算。"},
+          {type:"exam-tip",tt:`速背要点",body:"政府资产计量属性主要包括历史成本、重置成本、现值、公允价值、名义金额。政府决算报告的目标是向报告使用者反映政府预算收支年度执行结果。本章多为客观题，记住「双」字关键词即可拿分。`}
+        ]
+      }
+    ]
+  },
+  {
+    id:"law",
+    name:"经济法基础",
+    icon:"⚖️",
+    note:"科目二 · 考试时长75分钟",
+    desc:"围绕增值税、消费税、企业所得税、个人所得税四大税种与劳动合同、支付结算、税收征管等法律制度，记忆量大但考点集中，是短期提分的关键科目。",
+    chapters:[
+      {
+        id:"l1",
+        title:"总论",
+        intro:"法律基础、法律关系、事实、形式与责任，以及经济纠纷的三条解决路径（仲裁、民事诉讼、行政复议/诉讼）。",
+        blocks:[
+          {type:"h2",t:"一、法律关系三要素"},
+          {type:"table",head:["要素","内容","常见考点"],rows:[
+            ["主体","参加法律关系享有权利承担义务的当事人","自然人、法人、非法人组织、国家；主体须具备权利能力与行为能力"],
+            ["客体","权利义务所指向的对象","物、人身人格、非物质财富（精神产品）、行为"],
+            ["内容","主体享有的权利和承担的义务","—"]
+          ]},
+          {type:"h2",t:"二、法律事实（法律关系发生变动的原因）"},
+          {type:"p",t:"<strong>法律事件</strong>：不以当事人主观意志为转移（自然灾害、生老病死、时间流逝、社会革命）。<strong>法律行为</strong>：以当事人意志为转移（订立合同、签发汇票、订立遗嘱）。考试让你归类，抓住「是否受人意志控制」即可。"},
+          {type:"h2",t:"三、纠纷解决路径对比"},
+          {type:"table",head:["途径","适用范围","关键规则"],rows:[
+            ["仲裁","平等主体的合同纠纷和其他财产权益纠纷","必须有书面仲裁协议；一裁终局；不适用婚姻收养监护扶养继承纠纷及行政争议"],
+            ["民事诉讼","平等主体间人身财产纠纷","一般地域管辖：原告就被告；诉讼时效一般为3年"],
+            ["行政复议","认为具体行政行为侵犯合法权益","知道该行为之日起60日内提出"],
+            ["行政诉讼","不服行政行为","复议前置情形：纳税争议须先复议再诉讼"]
+          ]},
+          {type:"exam-tip",tt:`高频陷阱",body:"劳动争议不适用《仲裁法》（适用劳动争议调解仲裁程序）；农业承包合同纠纷另有专门程序。仲裁不实行级别管辖和地域管辖，由当事人协议选定仲裁委员会。`}
+        ]
+      },
+      {
+        id:"l2",
+        title:"会计法律制度",
+        intro:"会计核算要求、会计档案管理、会计监督与会计人员——与实务科目呼应，是送分章。",
+        blocks:[
+          {type:"h2",t:"一、会计核算的基本要求"},
+          {type:"p",t:"依法建账；根据<strong>实际发生的经济业务</strong>进行会计核算；保证会计资料真实完整；正确采用会计处理方法；以<strong>人民币为记账本位币</strong>（业务收支以外币为主的，可以选定某种外币为记账本位币，但编报的财务会计报告应当折算为人民币）。"},
+          {type:"h2",t:"二、会计档案保管期限（2016新规）"},
+          {type:"table",head:["档案类型","保管期限"],rows:[
+            ["原始凭证、记账凭证、明细账、日记账","30年"],
+            ["年度财务会计报告、会计档案保管/销毁清册","永久"],
+            ["银行存款余额调节表、银行对账单、纳税申报表","10年"],
+            ["月度、季度、半年度财务报告","10年（小企业）"]
+          ]},
+          {type:"mnemonic",tt:"口诀",body:"「凭证账簿三十载，年度报告永留存，调节对账单申报表，统统十年不能忘」。"},
+          {type:"h2",t:"三、会计监督与岗位回避"},
+          {type:"p",t:`三位一体的会计监督体系：单位内部监督、政府监督（财政部门为主）、社会监督（注册会计师）。国家机关、国有企业、事业单位任用会计人员应当实行<strong>回避制度</strong>：单位负责人的直系亲属不得担任本单位会计机构负责人；会计机构负责人的直系亲属不得在本单位会计机构担任出纳。`}
+        ]
+      },
+      {
+        id:"l3",
+        title:"支付结算法律制度",
+        intro:"银行结算账户、票据（汇票/本票/支票）、银行卡与预付卡，票据行为与提示付款期限是核心。",
+        blocks:[
+          {type:"h2",t:"一、票据总览"},
+          {type:"table",head:["票据","基本当事人","提示付款期限"],rows:[
+            ["银行汇票","出票人=银行","出票日起1个月"],
+            ["商业汇票","出票人=企业（银行/商业承兑）","到期日起10日（商业承兑）；远期最长不得超过6个月"],
+            ["银行本票","出票人=银行","出票日起2个月"],
+            ["支票","出票人=企业或个人","出票日起10日"]
+          ]},
+          {type:"h2",t:"二、票据行为与权利"},
+          {type:"p",t:"票据行为包括<strong>出票、背书、承兑、保证</strong>四种。背书必须连续；部分背书、分别背书（转让给两人以上）无效。承兑是<strong>商业汇票</strong>特有的行为；见票即付的票据无需承兑。"},
+          {type:"exam-tip",tt:"高频考点",body:"支票的金额、收款人名称可以由出票人授权补记，未补记前不得背书转让和提示付款。<strong>现金支票只能支取现金，转账支票只能转账</strong>。签发空头支票，银行按票面金额处以5%但不低于1000元的罚款，持票人有权要求赔偿2%赔偿金。"},
+          {type:"h2",t:"三、银行卡与预付卡"},
+          {type:"p",t:`银行卡按是否透支分为<strong>信用卡（可透支）与借记卡（不可透支）</strong>。准贷记卡和贷记卡都属信用卡。预付卡：记名卡可挂失可赎回，不设有效期；不记名卡不挂失不赎回，有效期不得低于3年，面值有限额（不记名卡单张不超过1000元，记名卡不超过5000元）。`}
+        ]
+      },
+      {
+        id:"l4",
+        title:"增值税、消费税法律制度",
+        intro:"全书分值最高的一章（约20–25分）。增值税的征税范围、税率、销项与进项计算，消费税的15个税目与环节，必须拿下。",
+        blocks:[
+          {type:"h2",t:"一、增值税征税范围与税率"},
+          {type:"table",head:["税率/征收率","适用范围"],rows:[
+            ["13%","销售或进口货物（除9%列举外）、加工修理修配劳务、有形动产租赁服务"],
+            ["9%","交通运输、邮政、基础电信、建筑、不动产租赁服务、销售不动产、转让土地使用权，以及农产品、自来水、暖气、图书等列举货物"],
+            ["6%","现代服务（租赁除外）、金融服务、生活服务、增值电信服务、销售无形资产（转让土地使用权除外）"],
+            ["0%","出口货物及国务院规定的跨境应税行为"],
+            ["3%征收率","小规模纳税人一般适用；2027年12月31日前减按1%征收（现行优惠）"]
+          ]},
+          {type:"h2",t:"二、增值税应纳税额计算（一般计税）"},
+          {type:"mnemonic",tt:"核心公式",body:"<strong>应纳税额 = 当期销项税额 − 当期进项税额</strong>；销项税额 = 不含税销售额 × 税率；不含税销售额 = 含税销售额 ÷（1＋税率）。价外费用（手续费、违约金、包装费等）一律视为含税收入，需先价税分离。"},
+          {type:"h2",t:"三、不得抵扣的进项税额"},
+          {type:"ol",items:["用于简易计税项目、免征增值税项目、集体福利或个人消费的购进货物/服务；","非正常损失（管理不善被盗丢失霉烂）对应的购进货物及相关劳务；","购进的贷款服务、餐饮服务、居民日常服务和娱乐服务；","因自然灾害造成的损失——进项税额可以抵扣，不用转出！"]},
+          {type:"exam-tip",tt:"计算模板",body:"视同销售货物行为（委托代销、无偿赠送、自产货物用于集体福利等）要组价：组成计税价格 = 成本 ×（1＋成本利润率10%）。题目给含税价切记先除(1+税率)，这是90%考生的失分点。"},
+          {type:"h2",t:"四、消费税核心要点"},
+          {type:"p",t:"消费税是<strong>价内税</strong>，一般在生产、委托加工和进口环节一次征收（金银铂钻在零售环节、卷烟在批发环节加征）。15个税目：烟、酒、高档化妆品、贵重首饰及珠宝玉石、鞭炮焰火、成品油、摩托车、小汽车、高尔夫球及球具、高档手表、游艇、木制一次性筷子、实木地板、电池、涂料。"},
+          {type:"mnemonic",tt:`组价公式",body:"委托加工应税消费品：组成计税价格 =（材料成本＋加工费）÷（1−消费税比例税率）；受托方代收代缴消费税。自产自用没有同类售价时：组成计税价格 = 成本 ×（1＋成本利润率）÷（1−消费税税率）。`}
+        ]
+      },
+      {
+        id:"l5",
+        title:"企业所得税、个人所得税法律制度",
+        intro:"另一座分值高峰（约20分）。重点：应纳税所得额的调整（扣除限额）、税收优惠与综合所得汇算。",
+        blocks:[
+          {type:"h2",t:"一、企业所得税基本要素"},
+          {type:"table",head:["项目","内容"],rows:[
+            ["纳税人","居民企业（境内所得＋境外所得）；非居民企业（仅境内所得）"],
+            ["税率","基本25%；小型微利企业优惠；高新技术企业15%"],
+            ["应纳税所得额","收入总额−不征税收入−免税收入−各项扣除−允许弥补的以前年度亏损"]
+          ]},
+          {type:"h2",t:"二、常考扣除限额（必背）"},
+          {type:"table",head:["项目","扣除限额"],rows:[
+            ["职工福利费","不超过工资薪金总额14%"],
+            ["工会经费","不超过工资薪金总额2%"],
+            ["职工教育经费","不超过工资薪金总额8%（超支可结转）"],
+            ["业务招待费","发生额60% 与 当年销售（营业）收入5‰，孰低扣除"],
+            ["广告费和业务宣传费","不超过当年销售（营业）收入15%（超支可结转）"],
+            ["公益性捐赠","不超过年度利润总额12%（超支可结转3年）"]
+          ]},
+          {type:"callout",tt:"不得扣除项目",body:"向投资者支付的股息红利、企业所得税税款、税收滞纳金、罚金罚款和被没收财物损失、超过规定标准的捐赠支出、非广告性赞助支出、未经核定的准备金支出、与取得收入无关的其他支出。"},
+          {type:"h2",t:"三、个人所得税：综合所得"},
+          {type:"p",t:"居民个人取得<strong>工资薪金、劳务报酬、稿酬、特许权使用费</strong>四项为综合所得，按纳税年度合并计算；非居民个人按月或按次分项计算。"},
+          {type:"mnemonic",tt:"年度汇算公式",body:"<strong>应纳税所得额 = 年收入额 − 60000元（基本减除费用）− 专项扣除（三险一金）− 专项附加扣除 − 其他扣除</strong>。劳务报酬收入额 = 收入×(1−20%)；稿酬收入额再减按70%计算（即收入×80%×70%）。"},
+          {type:"h2",t:"四、专项附加扣除（七项）"},
+          {type:"p",t:"子女教育（每个子女每月2000元）、3岁以下婴幼儿照护（每孩每月2000元）、继续教育（每月400元或当年3600元）、大病医疗（超15000部分据实扣除，限额80000元/年）、住房贷款利息（每月1000元）、住房租金（每月800–1500元按城市）、赡养老人（每月3000元，独生子女全额，非独生分摊）。"},
+          {type:"exam-tip",tt:`税率要点",body:"综合所得适用3%–45%七级超额累进税率；经营所得适用5%–35%五级；利息股息红利、财产租赁、财产转让、偶然所得适用<strong>20%比例税率</strong>。个人持有上市公司股票超过1年的股息红利免征个税。`}
+        ]
+      },
+      {
+        id:"l6",
+        title:"其他税收法律制度",
+        intro:"小税种拼盘：房产税、契税、土地增值税、印花税、车船税、资源税、城镇土地使用税等，抓纳税人、计税依据与优惠即可。",
+        blocks:[
+          {type:"table",head:["税种","计税依据/要点"],rows:[
+            ["房产税","从价：房产余值×1.2%（余值=原值×(1−10%~30%)）；从租：租金×12%；个人出租住房减按4%"],
+            ["契税","权属承受人缴纳；计税依据为成交价格；税率3%–5%"],
+            ["土地增值税","按增值额超率累进30%–60%；房地产开发企业加计扣除20%"],
+            ["印花税","按合同金额或件数定额；记载资金账簿按实收资本＋资本公积合计的0.25‰"],
+            ["城镇土地使用税","实际占用土地面积×定额税率"],
+            ["车船税","乘用车按排量、商用客车按辆、货车按整备质量"]
+          ]},
+          {type:"mnemonic",tt:"口诀",body:"「房产看余值与租金，契税找承受方，土增看增值率，印花看合同与件数」——小税种抓住一个计税依据就能拿分。"},
+          {type:"exam-tip",tt:`高频优惠",body:"国家机关、人民团体、军队自用房产免征房产税；个人所有非营业用房产免征房产税；法定继承人继承土地房屋权属不征契税；房屋赠与（非法定继承）属于契税征税范围。`}
+        ]
+      },
+      {
+        id:"l7",
+        title:"税收征收管理法律制度",
+        intro:"税务登记、发票管理、纳税申报、税款征收方式与税务检查，滞纳金与法律责任为常考点。",
+        blocks:[
+          {type:"h2",t:"一、税务管理"},
+          {type:"p",t:"企业、企业在外地设立的分支机构和从事生产经营的场所、个体工商户、从事生产经营的事业单位，自领取营业执照之日起<strong>30日内</strong>申报办理税务登记。目前已实行多证合一，登记信息确认即可。"},
+          {type:"h2",t:"二、发票管理"},
+          {type:"p",t:"发票存根联和发票登记簿应当保存<strong>5年</strong>。已开具的发票不得跨省使用；任何单位和个人不得转借、转让、介绍他人转让发票，不得拆本使用发票。"},
+          {type:"h2",t:"三、税款征收与保障措施"},
+          {type:"table",head:["措施","适用/要点"],rows:[
+            ["滞纳金","按日加收滞纳税款万分之五（0.05%/日）"],
+            ["税收保全","冻结存款、扣押查封商品（仅限从事生产经营纳税人，纳税期前）"],
+            ["强制执行","书面通知扣缴存款、依法拍卖变卖（纳税期后，责令限期逾期仍未缴）"],
+            ["阻止出境","欠缴税款的纳税人或其法定代表人未结清税款又不提供担保的"]
+          ]},
+          {type:"exam-tip",tt:`辨析题高频",body:"税收保全措施是「冻结、扣押」，不直接划扣；强制执行是「扣缴、拍卖」。两者都须经县以上税务局（分局）局长批准。个人及其所扶养家属维持生活必需的住房和用品，不在保全与强制执行范围之内。`}
+        ]
+      },
+      {
+        id:"l8",
+        title:"劳动合同与社会保险法律制度",
+        intro:"劳动法章贴近生活、考点密集：订立、试用期、解除终止、经济补偿、工伤医疗——务必逐条掌握。",
+        blocks:[
+          {type:"h2",t:"一、劳动合同的订立"},
+          {type:"p",t:"用人单位自用工之日起即与劳动者建立劳动关系。已建立劳动关系未同时订立书面合同的，应当自<strong>用工之日起1个月内</strong>订立。超过1个月不满1年未订立的，应当向劳动者每月支付<strong>2倍工资</strong>；满1年未订立的，视为已订立无固定期限劳动合同。"},
+          {type:"h2",t:"二、试用期（法定上限）"},
+          {type:"table",head:["劳动合同期限","试用期上限"],rows:[
+            ["3个月以上不满1年","不得超过1个月"],
+            ["1年以上不满3年","不得超过2个月"],
+            ["3年以上固定期限及无固定期限","不得超过6个月"]
+          ]},
+          {type:"p",t:"同一用人单位与同一劳动者<strong>只能约定一次试用期</strong>。试用期工资不得低于本单位相同岗位最低档工资或合同约定工资的80%，且不得低于当地最低工资标准。"},
+          {type:"h2",t:"三、劳动合同解除与经济补偿"},
+          {type:"mnemonic",tt:"补偿公式",body:"<strong>经济补偿 = 劳动者在本单位工作年限 × 月工资</strong>（每满1年付1个月；6个月以上不满1年按1年算；不满6个月付半个月）。月工资高于本地区上年度职工月平均工资3倍的，按3倍封顶且年限最高不超过12年。"},
+          {type:"callout",tt:"应当支付补偿的情形",body:"劳动者随时通知解除（单位有错）、单位提出并与劳动者协商一致解除、单位无过失性辞退（医疗期满、不能胜任、客观情况重大变化）、经济性裁员、合同期满单位不续签（单位维持或提高条件劳动者不续签的除外）。劳动者主动辞职、劳动者重大过错被解除的，<strong>无补偿</strong>。"},
+          {type:"h2",t:"四、社会保险要点"},
+          {type:"p",t:"五险：基本养老、基本医疗、工伤、失业、生育（现与医疗保险合并实施）。<strong>工伤保险与生育保险由用人单位缴纳，职工不缴</strong>；养老、医疗、失业由单位与职工共同缴纳。"},
+          {type:"exam-tip",tt:`工伤认定速判",body:"认定工伤：工作时间和工作场所内因工作原因受到事故伤害；患职业病；上下班途中受到<strong>非本人主要责任</strong>的交通事故。视同工伤：工作时间工作岗位突发疾病死亡或在48小时内经抢救无效死亡。故意犯罪、醉酒吸毒、自残自杀导致伤亡的，不得认定工伤。`}
+        ]
+      }
+    ]
+  }
+];
+
+/* ==================== 状态与存储 ==================== */
+const STORE_KEY = "acct_learn_v1";
+let doneMap = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+function saveDone(){ localStorage.setItem(STORE_KEY, JSON.stringify(doneMap)); }
+const allChapters = DATA.flatMap(s => s.chapters);
+
+/* ==================== 渲染 ==================== */
+const sidebar = document.getElementById("sidebar");
+const main = document.getElementById("main");
+
+function renderSidebar(){
+  let html = `<div class="chapter-item" onclick="goHome()"><span class="dot"></span>🏠 学习首页</div>`;
+  DATA.forEach(sub => {
+    html += `<div class="subject-label">${sub.icon} ${sub.name}</div>`;
+    sub.chapters.forEach((ch,i) => {
+      const active = currentChapterId === ch.id ? "active" : "";
+      const done = doneMap[ch.id] ? "done" : "";
+      html += `<div class="chapter-item ${active} ${done}" onclick="openChapter('${sub.id}','${ch.id}')">
+        <span class="dot"></span>第${["一","二","三","四","五","六","七","八","九","十"][i]}章 · ${ch.title}
+      </div>`;
+    });
+  });
+  sidebar.innerHTML = html;
+}
+
+function renderHeader(){
+  document.getElementById("hdrDone").textContent = Object.keys(doneMap).length;
+  document.getElementById("hdrTotal").textContent = allChapters.length;
+}
+
+function goHome(){
+  currentChapterId = null;
+  renderSidebar(); renderHeader();
+  let stats = "";
+  DATA.forEach(sub => {
+    const done = sub.chapters.filter(c => doneMap[c.id]).length;
+    const pct = Math.round(done / sub.chapters.length * 100);
+    stats += `<div class="stat-card">
+      <div class="num">${done}/${sub.chapters.length}</div>
+      <div class="lbl">${sub.icon} ${sub.name} · 进度 ${pct}%</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </div>`;
+  });
+  main.innerHTML = `
+  <div class="view show">
+    <div class="hero">
+      <h1>计学典 · <em>初级会计职称</em>备考精讲</h1>
+      <p>依据全国会计专业技术资格考试大纲编写，以「讲清概念、背熟口诀、盯住考点」为原则，带你从零基础到通关两门科目。每天一章，边读边记。</p>
+      <div class="hero-tags">
+        <span class="hero-tag">📖 共 ${allChapters.length} 章核心精讲</span>
+        <span class="hero-tag">🀄 每章配速记口诀</span>
+        <span class="hero-tag">🎯 高频考点标注</span>
+        <span class="hero-tag">✅ 自动保存学习进度</span>
+      </div>
+    </div>
+    <div class="stats-row">${stats}</div>
+    <div class="section-title">选择科目开始学习 <small>初级会计资格考试须一年内同时通过两科</small></div>
+    <div class="subject-grid">
+      ${DATA.map(sub => `
+        <div class="subject-card" onclick="openSubject('${sub.id}')">
+          <div class="icon">${sub.icon}</div>
+          <h3>${sub.name}</h3>
+          <div class="exam-note">${sub.note}</div>
+          <p>${sub.desc}</p>
+          <div class="chap-count">共 ${sub.chapters.length} 章 → 点击进入章节目录</div>
+        </div>`).join("")}
+    </div>
+  </div>`;
+  window.scrollTo({top:0});
+}
+
+function openSubject(subId){
+  const sub = DATA.find(s => s.id === subId);
+  currentChapterId = null;
+  renderSidebar(); renderHeader();
+  main.innerHTML = `
+  <div class="view show">
+    <div class="breadcrumb"><a onclick="goHome()">首页</a> / ${sub.name}</div>
+    <div class="section-title">${sub.icon} ${sub.name} <small>${sub.note}</small></div>
+    <div class="subject-grid" style="grid-template-columns:1fr 1fr">
+      ${sub.chapters.map((ch,i) => {
+        const done = doneMap[ch.id];
+        return `<div class="subject-card" onclick="openChapter('${sub.id}','${ch.id}')">
+          <h3>第${["一","二","三","四","五","六","七","八","九","十"][i]}章 · ${ch.title} ${done?"✅":""}</h3>
+          <div class="exam-note">${ch.intro.slice(0,60)}…</div>
+          <div class="chap-count">阅读本章精讲 →</div>
+        </div>`;
+      }).join("")}
+    </div>
+  </div>`;
+  window.scrollTo({top:0});
+}
+
+function renderBlocks(blocks){
+  return blocks.map(b => {
+    switch(b.type){
+      case "h2": return `<h2>${b.t}</h2>`;
+      case "p": return `<p>${b.t}</p>`;
+      case "ol": return `<ol>${b.items.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+      case "callout": return `<div class="callout"><div class="tt">${b.tt}</div><p>${b.body}</p></div>`;
+      case "mnemonic": return `<div class="mnemonic"><div class="tt">${b.tt}</div><p>${b.body}</p></div>`;
+      case "exam-tip": return `<div class="exam-tip"><div class="tt">${b.tt}</div><p>${b.body}</p></div>`;
+      case "table": return `<table class="acct"><thead><tr>${b.head.map(h=>`<th>${h}</th>`).join("")}</tr></thead>
+        <tbody>${b.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      default: return "";
+    }
+  }).join("");
+}
+
+let currentChapterId = null;
+function openChapter(subId, chId){
+  const sub = DATA.find(s => s.id === subId);
+  const idx = sub.chapters.findIndex(c => c.id === chId);
+  const ch = sub.chapters[idx];
+  currentChapterId = chId;
+  renderSidebar(); renderHeader();
+
+  const prev = idx > 0 ? sub.chapters[idx-1] : null;
+  const next = idx < sub.chapters.length-1 ? sub.chapters[idx+1] : null;
+  const done = !!doneMap[chId];
+
+  main.innerHTML = `
+  <div class="view show">
+    <div class="breadcrumb"><a onclick="goHome()">首页</a> / <a onclick="openSubject('${subId}')">${sub.name}</a> / 第${["一","二","三","四","五","六","七","八","九","十"][idx]}章 · ${ch.title}</div>
+    <div class="article">
+      <div class="ch-no">CHAPTER ${idx+1} · ${sub.name}</div>
+      <h1>${ch.title}</h1>
+      <div class="ch-intro">${ch.intro}</div>
+      ${renderBlocks(ch.blocks)}
+      <button class="done-toggle ${done?"on":""}" onclick="toggleDone('${chId}')">
+        <span class="box">${done?"✓":""}</span> ${done?"已掌握本章，点击取消标记":"我已掌握本章，标记为已学完"}
+      </button>
+      <div class="article-nav">
+        <button onclick="openChapter('${subId}','${prev?prev.id:chId}')" style="${prev?"":"visibility:hidden"}">
+          <span class="dir">← 上一章</span>${prev?prev.title:""}
+        </button>
+        <button onclick="openChapter('${subId}','${next?next.id:chId}')" style="${next?"":"visibility:hidden"}">
+          <span class="dir">下一章 →</span>${next?next.title:""}
+        </button>
+      </div>
+    </div>
+  </div>`;
+  window.scrollTo({top:0});
+}
+
+function toggleDone(chId){
+  if(doneMap[chId]) delete doneMap[chId]; else doneMap[chId] = true;
+  saveDone();
+  // 找到当前章节并重开
+  for(const sub of DATA){
+    const ch = sub.chapters.find(c => c.id === chId);
+    if(ch){ openChapter(sub.id, chId); break; }
+  }
+}
+
+/* ==================== 启动 ==================== */
+goHome();
+</script>
+</body>
+</html>
