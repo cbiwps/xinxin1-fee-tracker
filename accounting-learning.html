@@ -778,7 +778,7 @@ function renderSidebar(){
     html += `<div class="subject-label">${sub.icon} ${sub.name}</div>`;
     sub.chapters.forEach((ch,i) => {
       const active = currentChapterId === ch.id ? "active" : "";
-      const done = doneMap[ch.id] ? "done" : "";
+      const done = isMastered(ch.id) ? "done" : "";
       html += `<div class="chapter-item ${active} ${done}" onclick="openChapter('${sub.id}','${ch.id}')">
         <span class="dot"></span>第${["一","二","三","四","五","六","七","八","九","十"][i]}章 · ${ch.title}
       </div>`;
@@ -788,7 +788,7 @@ function renderSidebar(){
 }
 
 function renderHeader(){
-  document.getElementById("hdrDone").textContent = Object.keys(doneMap).length;
+  document.getElementById("hdrDone").textContent = masteredCount();
   document.getElementById("hdrTotal").textContent = allChapters.length;
 }
 
@@ -797,7 +797,7 @@ function goHome(){
   renderSidebar(); renderHeader();
   let stats = "";
   DATA.forEach(sub => {
-    const done = sub.chapters.filter(c => doneMap[c.id]).length;
+    const done = sub.chapters.filter(c => isMastered(c.id)).length;
     const pct = Math.round(done / sub.chapters.length * 100);
     stats += `<div class="stat-card">
       <div class="num">${done}/${sub.chapters.length}</div>
@@ -859,10 +859,15 @@ function openSubject(subId){
     <div class="section-title">${sub.icon} ${sub.name} <small>${sub.note}</small></div>
     <div class="subject-grid" style="grid-template-columns:1fr 1fr">
       ${sub.chapters.map((ch,i) => {
-        const done = doneMap[ch.id];
+        const done = isMastered(ch.id);
+        const st = chStat[ch.id];
+        const qTotal = chQCount(ch.id);
+        const pct = st && qTotal ? Math.round(st.right/st.total*100) : 0;
+        const status = done ? "✅ 已掌握" : (qTotal===0 ? "读完即了解" : `做题 ${st?st.total:0}/${qTotal} · ${pct}%`);
         return `<div class="subject-card" onclick="openChapter('${sub.id}','${ch.id}')">
-          <h3>第${["一","二","三","四","五","六","七","八","九","十"][i]}章 · ${ch.title} ${done?"✅":""}</h3>
-          <div class="exam-note">${ch.intro.slice(0,60)}…</div>
+          <h3>第${["一","二","三","四","五","六","七","八","九","十"][i]}章 · ${ch.title}</h3>
+          <div class="exam-note">${status}</div>
+          <div class="exam-note">${ch.intro.slice(0,50)}…</div>
           <div class="chap-count">阅读本章精讲 →</div>
         </div>`;
       }).join("")}
@@ -897,19 +902,30 @@ function openChapter(subId, chId){
 
   const prev = idx > 0 ? sub.chapters[idx-1] : null;
   const next = idx < sub.chapters.length-1 ? sub.chapters[idx+1] : null;
-  const done = !!doneMap[chId];
+
+  /* 自动判定本章掌握情况：由做题成绩决定，不再手动标记 */
+  const mastered = isMastered(chId);
+  const st = chStat[chId] || {total:0, right:0};
+  const qTotal = chQCount(chId);
+  let masterBox;
+  if(qTotal === 0){
+    masterBox = `<div class="done-toggle on" style="cursor:default"><span class="box">·</span>本章暂无配套题目，读完即算了解</div>`;
+  } else if(mastered){
+    masterBox = `<div class="done-toggle on" style="cursor:default"><span class="box">✓</span>已掌握本章（做题 ${st.right}/${st.total}，正确率 ${Math.round(st.right/st.total*100)}%）</div>`;
+  } else {
+    const pct = st.total ? Math.round(st.right/st.total*100) : 0;
+    masterBox = `<div class="done-toggle" style="cursor:default"><span class="box">○</span>尚未掌握本章 · 已做题 ${st.total}/${qTotal}，正确率 ${pct}%（需做完全部题目且≥80%自动判定为掌握）</div>`;
+  }
 
   main.innerHTML = `
   <div class="view show">
     <div class="breadcrumb"><a onclick="goHome()">首页</a> / <a onclick="openSubject('${subId}')">${sub.name}</a> / 第${["一","二","三","四","五","六","七","八","九","十"][idx]}章 · ${ch.title}</div>
-    <div class="article">
+    <div class="article" id="articleTop">
       <div class="ch-no">CHAPTER ${idx+1} · ${sub.name}</div>
       <h1>${ch.title}</h1>
       <div class="ch-intro">${ch.intro}</div>
       ${renderBlocks(ch.blocks)}
-      <button class="done-toggle ${done?"on":""}" onclick="toggleDone('${chId}')">
-        <span class="box">${done?"✓":""}</span> ${done?"已掌握本章，点击取消标记":"我已掌握本章，标记为已学完"}
-      </button>
+      ${masterBox}
       <div class="article-nav">
         <button onclick="openChapter('${subId}','${prev?prev.id:chId}')" style="${prev?"":"visibility:hidden"}">
           <span class="dir">← 上一章</span>${prev?prev.title:""}
@@ -920,18 +936,14 @@ function openChapter(subId, chId){
       </div>
     </div>
   </div>`;
-  window.scrollTo({top:0});
+  /* 点击目录进入章节时，直接滚动定位到文章标题（而非停在页面顶部的导航条） */
+  requestAnimationFrame(() => {
+    const el = document.getElementById("articleTop");
+    if(el) el.scrollIntoView({block:"start", behavior:"instant"});
+  });
 }
 
-function toggleDone(chId){
-  if(doneMap[chId]) delete doneMap[chId]; else doneMap[chId] = true;
-  saveDone();
-  // 找到当前章节并重开
-  for(const sub of DATA){
-    const ch = sub.chapters.find(c => c.id === chId);
-    if(ch){ openChapter(sub.id, chId); break; }
-  }
-}
+/* 「掌握」状态已由做题成绩自动判定（见 isMastered），不再需要手动 toggleDone */
 
 /* ==================== 题库数据 ==================== */
 /* 每题稳定 id：q + 序号。type: single 单选 / judge 判断 */
@@ -1137,6 +1149,24 @@ function saveWrong(){ localStorage.setItem(WRONG_KEY, JSON.stringify(wrongMap));
 let histStat = JSON.parse(localStorage.getItem(HIST_KEY) || '{"total":0,"right":0}');
 function saveHist(){ localStorage.setItem(HIST_KEY, JSON.stringify(histStat)); }
 
+/* chStat: { [chId]: {total, right} } —— 按章节累计答题，用于自动判定「掌握」 */
+const CHSTAT_KEY = "acct_chstat_v1";
+let chStat = JSON.parse(localStorage.getItem(CHSTAT_KEY) || "{}");
+function saveChStat(){ localStorage.setItem(CHSTAT_KEY, JSON.stringify(chStat)); }
+/* 每章题目数 */
+function chQCount(chId){ return QUIZ.filter(q => q.ch === chId).length; }
+/* 掌握判定：做过本章全部题 且 正确率≥80% */
+function isMastered(chId){
+  const s = chStat[chId];
+  const totalQ = chQCount(chId);
+  if(!s || totalQ === 0) return false;
+  return s.total >= totalQ && (s.right / s.total) >= 0.8;
+}
+/* 已掌握章节总数（驱动顶部计数） */
+function masteredCount(){
+  return allChapters.filter(c => isMastered(c.id)).length;
+}
+
 /* 当前练习会话 */
 let quizSession = null; // { list:[q...], idx, rightCount, mode:'bank'|'wrong' }
 
@@ -1205,6 +1235,9 @@ function renderQuestion(){
   const sub = subName(q.sub);
   const chTitle = DATA.flatMap(s=>s.chapters).find(c=>c.id===q.ch)?.title || "";
   const keys = ["A","B","C","D"];
+  /* 仅在第一轮（idx=0，刚进入练习）时滚动到顶部；
+     点「下一题」时保持当前滚动位置，让题目原地切换 */
+  const scrollTop = (idx === 0);
   main.innerHTML = `
   <div class="view show">
     <div class="breadcrumb"><a onclick="openPractice()">练习中心</a> / ${quizSession.mode==='wrong'?'错题重做':'题库练习'}</div>
@@ -1229,7 +1262,7 @@ function renderQuestion(){
       </div>
     </div>
   </div>`;
-  window.scrollTo({top:0});
+  if(scrollTop) window.scrollTo({top:0});
 }
 
 function answer(pick){
@@ -1240,6 +1273,10 @@ function answer(pick){
 
   // 记录历史统计
   histStat.total++; histStat.right += ok?1:0; saveHist();
+
+  // 按章节累计答题（驱动自动「掌握」判定）
+  if(!chStat[q.ch]) chStat[q.ch] = {total:0, right:0};
+  chStat[q.ch].total++; if(ok) chStat[q.ch].right++; saveChStat();
 
   // 更新错题本：对则移除，错则收录
   if(ok){ delete wrongMap[q.id]; }
