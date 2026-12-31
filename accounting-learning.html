@@ -290,6 +290,29 @@
   .q-result .score small{font-size:20px;color:var(--ink-faint)}
   .q-result .verdict{font-size:18px;margin:14px 0 6px;letter-spacing:1px}
   .q-result .sub{font-family:var(--sans);font-size:13px;color:var(--ink-faint);margin-bottom:26px}
+  /* ===== 答题计时器 ===== */
+  .quiz-progress .timer{
+    font-family:var(--sans);font-size:12.5px;font-weight:700;color:var(--vermillion);
+    background:#f7e9e6;border:1px solid #ecc5bf;padding:2px 10px;border-radius:99px;
+  }
+  /* ===== 成绩页耗时统计 ===== */
+  .time-overview{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 22px;
+  }
+  .time-overview .t-item{
+    background:var(--paper-warm);border:1px solid var(--line);border-radius:10px;padding:14px 8px;text-align:center;
+  }
+  .time-overview .t-num{font-size:19px;font-weight:800;color:var(--ink);font-family:var(--sans)}
+  .time-overview .t-lbl{font-family:var(--sans);font-size:11px;color:var(--ink-faint);margin-top:3px}
+  .time-table-wrap{text-align:left;margin:0 auto;max-width:640px}
+  .time-table-wrap .tt{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:2px;color:var(--gold);margin-bottom:10px}
+  .time-table{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:12.5px}
+  .time-table th{background:var(--paper-warm);padding:8px 10px;text-align:left;border:1px solid var(--line);font-weight:700}
+  .time-table td{padding:7px 10px;border:1px solid var(--line)}
+  .time-table td.stem-cell{color:var(--ink-soft)}
+  .time-table td.ok{color:var(--teal);font-weight:700}
+  .time-table td.no{color:var(--vermillion);font-weight:700}
+  @media(max-width:600px){ .time-overview{grid-template-columns:repeat(2,1fr)} }
   /* ===== 错题本 ===== */
   .wrong-item{
     background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -2080,7 +2103,7 @@ function startQuiz(mode, chapterId){
   } else {
     list = [...QUIZ].sort(() => Math.random() - 0.5).slice(0, 10);
   }
-  quizSession = { list, idx:0, rightCount:0, mode, chapterId };
+  quizSession = { list, idx:0, rightCount:0, mode, chapterId, times:[] };
   renderQuestion();
 }
 
@@ -2090,6 +2113,8 @@ function renderQuestion(){
   const sub = subName(q.sub);
   const chTitle = DATA.flatMap(s=>s.chapters).find(c=>c.id===q.ch)?.title || "";
   const keys = ["A","B","C","D"];
+  /* 题目渲染时打点：记录本题开始作答的时间戳，供 answer() 结算耗时 */
+  quizSession.startAt = Date.now();
   /* 进入本轮第 1 题时，把题目卡片直接滚到视口顶部（而非只滚到页面顶端露出面包屑）；
      点「下一题」时保持当前滚动位置，让题目原地切换 */
   const scrollToCard = (idx === 0);
@@ -2100,6 +2125,7 @@ function renderQuestion(){
       <span>第 ${idx+1} / ${list.length} 题</span>
       <div class="bar"><i style="width:${(idx)/list.length*100}%"></i></div>
       <span>已答对 ${quizSession.rightCount}</span>
+      <span class="timer" id="timer">⏱ 0.0s</span>
     </div>
     <div class="q-card" id="qCard">
       <div class="q-meta">${sub} · ${chTitle} · ${q.type==='single'?'单选题':'判断题'}</div>
@@ -2117,6 +2143,8 @@ function renderQuestion(){
       </div>
     </div>
   </div>`;
+  /* 实时计时器：从本题开始打点起每秒刷新显示 */
+  startTimer();
   /* 进入本轮第 1 题时：把题目卡片直接滚到视口顶部（而非页面最顶端露出面包屑） */
   if(scrollToCard){
     requestAnimationFrame(() => {
@@ -2126,11 +2154,31 @@ function renderQuestion(){
   }
 }
 
+/* 计时器：每秒刷新当前题目已用时间 */
+let timerHandle = null;
+function startTimer(){
+  if(timerHandle) clearInterval(timerHandle);
+  timerHandle = setInterval(() => {
+    const el = document.getElementById("timer");
+    if(el && quizSession.startAt != null){
+      el.textContent = "⏱ " + ((Date.now() - quizSession.startAt)/1000).toFixed(1) + "s";
+    }
+  }, 200);
+}
+function stopTimer(){
+  if(timerHandle){ clearInterval(timerHandle); timerHandle = null; }
+}
+
 function answer(pick){
   const { list, idx } = quizSession;
   const q = list[idx];
   const keys = ["A","B","C","D"];
   const ok = pick === q.ans;
+
+  /* 结算本题耗时：从题目打点到提交的时间差（秒），停止计时器 */
+  stopTimer();
+  const elapsed = quizSession.startAt != null ? (Date.now() - quizSession.startAt)/1000 : 0;
+  quizSession.times.push({ idx, q, ok, sec: elapsed });
 
   // 记录历史统计
   histStat.total++; histStat.right += ok?1:0; saveHist();
@@ -2169,13 +2217,35 @@ function nextQuestion(){
 }
 
 function showResult(){
-  const { list, rightCount, mode, chapterId } = quizSession;
+  const { list, rightCount, mode, chapterId, times } = quizSession;
   const pct = Math.round(rightCount/list.length*100);
   let verdict, color;
   if(pct >= 90){ verdict = "🎉 优秀！知识点已牢固掌握"; color = "var(--teal)"; }
   else if(pct >= 60){ verdict = "💪 及格，继续巩固薄弱环节"; color = "var(--gold)"; }
   else { verdict = "📖 建议回到对应章节精读后再来"; color = "var(--vermillion)"; }
   const left = Object.keys(wrongMap).length;
+
+  /* —— 耗时统计 —— */
+  const totalSec = times.reduce((s,t)=>s+t.sec, 0);
+  const avgSec = totalSec / (times.length || 1);
+  const slowest = times.reduce((a,b)=> b.sec > a.sec ? b : a, times[0]||{sec:0,q:{stem:""}});
+  const fastest = times.reduce((a,b)=> b.sec < a.sec ? b : a, times[0]||{sec:0,q:{stem:""}});
+  const fmt = s => s.toFixed(1) + "s";
+  const fmtTotal = s => {
+    if(s < 60) return s.toFixed(1) + " 秒";
+    const m = Math.floor(s/60), r = (s%60).toFixed(0);
+    return m + " 分 " + r + " 秒";
+  };
+
+  /* 每题耗时明细表 */
+  const detailRows = times.map(t => `
+    <tr>
+      <td>${t.idx+1}</td>
+      <td class="stem-cell">${t.q.stem.length>28 ? t.q.stem.slice(0,28)+"…" : t.q.stem}</td>
+      <td class="${t.ok?"ok":"no"}">${t.ok?"✓ 对":"✗ 错"}</td>
+      <td>${fmt(t.sec)}</td>
+    </tr>`).join("");
+
   /* 章节模式：再练一轮带 chapterId；并提供「返回本章」 */
   const retry = mode==='chapter' ? `startQuiz('chapter','${chapterId}')` : `startQuiz('${mode}')`;
   const backChapter = mode==='chapter'
@@ -2188,7 +2258,23 @@ function showResult(){
       <div class="score">${pct}<small>分</small></div>
       <div class="verdict" style="color:${color}">${verdict}</div>
       <div class="sub">本轮 ${list.length} 题，答对 ${rightCount} 题 · 当前错题本剩余 ${left} 题</div>
-      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+
+      <div class="time-overview">
+        <div class="t-item"><div class="t-num">${fmtTotal(totalSec)}</div><div class="t-lbl">总用时</div></div>
+        <div class="t-item"><div class="t-num">${fmt(avgSec)}</div><div class="t-lbl">平均每题</div></div>
+        <div class="t-item"><div class="t-num">${fmt(slowest.sec)}</div><div class="t-lbl">最慢一题</div></div>
+        <div class="t-item"><div class="t-num">${fmt(fastest.sec)}</div><div class="t-lbl">最快一题</div></div>
+      </div>
+
+      <div class="time-table-wrap">
+        <div class="tt">⏱ 每题用时明细</div>
+        <table class="time-table">
+          <thead><tr><th>题号</th><th>题干</th><th>结果</th><th>用时</th></tr></thead>
+          <tbody>${detailRows}</tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px">
         <button class="mini-btn gold" style="padding:12px 26px;font-size:14px" onclick="${retry}">再练一轮</button>
         ${backChapter}
         <button class="mini-btn" style="padding:12px 26px;font-size:14px" onclick="startQuiz('wrong')">攻克错题本（${left}）</button>
