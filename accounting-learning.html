@@ -416,6 +416,12 @@
     background:transparent;border:1px solid var(--line);color:var(--ink-soft);
   }
   .logout-btn:hover{border-color:var(--vermillion);color:var(--vermillion)}
+  .header-icon-btn{
+    width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:14px;
+    background:transparent;border:1px solid var(--line);color:var(--ink-soft);
+    display:inline-flex;align-items:center;justify-content:center;padding:0;
+  }
+  .header-icon-btn:hover{border-color:var(--gold);background:#faf6ec}
   .login-view{
     min-height:calc(100vh - 120px);display:flex;align-items:center;justify-content:center;
     padding:40px 20px;
@@ -576,6 +582,9 @@
   <div class="header-right">
     <div class="progress-badge">已完成 <b id="hdrDone">0</b> / <span id="hdrTotal">0</span> 章</div>
     <div class="user-badge" id="userBadge"></div>
+    <button class="header-icon-btn" title="导出进度备份" onclick="exportProgress()">📤</button>
+    <button class="header-icon-btn" title="导入进度备份" onclick="document.getElementById('importFile').click()">📥</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importProgress(event)">
     <button class="logout-btn" id="logoutBtn" onclick="logoutUser()">退出</button>
   </div>
 </header>
@@ -1097,6 +1106,69 @@ function logoutUser(){
   /* 清空内存数据，回到登录页 */
   doneMap = {}; wrongMap = {}; histStat = {total:0,right:0}; chStat = {}; reviewLog = {};
   showLoginPage();
+}
+
+/* ==================== 进度导出/导入 ==================== */
+/* 导出当前用户的全部学习进度为 JSON 文件 */
+function exportProgress(){
+  if(!currentUser){ alert("请先登录再导出"); return; }
+  const data = {
+    version: 1,
+    app: "计学典",
+    exportTime: new Date().toISOString(),
+    user: currentUser,
+    doneMap: doneMap,
+    wrongMap: wrongMap,
+    histStat: histStat,
+    chStat: chStat,
+    reviewLog: reviewLog
+  };
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const ts = new Date().toISOString().slice(0,10).replace(/-/g,"");
+  a.href = url;
+  a.download = `计学典进度_${currentUser}_${ts}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  alert("✅ 进度已导出！\n\n文件名：" + a.download + "\n\n请妥善保存此文件，换设备时用 📥 导入即可恢复全部学习记录。");
+}
+
+/* 导入进度文件，恢复学习记录 */
+function importProgress(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      const data = JSON.parse(e.target.result);
+      /* 校验格式 */
+      if(!data || data.app !== "计学典" || !data.version){
+        alert("❌ 文件格式不正确，请选择「计学典」导出的进度文件。");
+        return;
+      }
+      /* 确认覆盖 */
+      const msg = `即将导入以下进度：\n\n用户：${data.user || "未知"}\n导出时间：${data.exportTime || "未知"}\n已掌握章节：${Object.keys(data.doneMap||{}).length} 章\n错题：${Object.keys(data.wrongMap||{}).length} 道\n\n⚠️ 导入将覆盖当前账号的全部学习记录，确定继续吗？`;
+      if(!confirm(msg)){ event.target.value = ""; return; }
+      /* 写入内存 + localStorage */
+      doneMap = data.doneMap || {};
+      wrongMap = data.wrongMap || {};
+      histStat = data.histStat || {total:0,right:0};
+      chStat = data.chStat || {};
+      reviewLog = data.reviewLog || {};
+      saveDone(); saveWrong(); saveHist(); saveChStat(); saveReview();
+      alert("✅ 进度导入成功！\n\n已掌握章节：" + Object.keys(doneMap).length + " 章\n错题：" + Object.keys(wrongMap).length + " 道\n\n页面将刷新以显示最新进度。");
+      event.target.value = "";
+      goHome();
+    } catch(err){
+      alert("❌ 文件解析失败：" + err.message);
+      event.target.value = "";
+    }
+  };
+  reader.readAsText(file, "utf-8");
 }
 
 /* 已登录用户启动时恢复正常布局 */
