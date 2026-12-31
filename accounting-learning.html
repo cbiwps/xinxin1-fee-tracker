@@ -305,6 +305,23 @@
   }
   .mini-btn:hover{background:var(--vermillion);color:#fff;border-color:var(--vermillion)}
   .mini-btn.gold:hover{background:var(--gold);border-color:var(--gold)}
+  /* ===== 章节「重点难点练习」跳转区 ===== */
+  .ch-practice-cta{
+    margin:26px 0 4px;padding:22px 26px;border-radius:14px;text-align:center;
+    background:linear-gradient(135deg,#f7efdd,#efe3c8);
+    border:1px solid var(--gold);
+  }
+  .ch-practice-cta .cta-tt{
+    font-family:var(--serif);font-size:15px;color:var(--ink);margin-bottom:12px;letter-spacing:1px;
+  }
+  .ch-practice-cta .cta-hint{
+    margin-top:10px;font-family:var(--sans);font-size:11.5px;color:var(--ink-soft);
+  }
+  .ch-practice-cta button{
+    font-family:var(--sans);font-weight:600;font-size:14px;padding:12px 30px;border-radius:10px;cursor:pointer;
+    background:var(--gold);color:#fff;border:1px solid var(--gold);transition:all .15s;
+  }
+  .ch-practice-cta button:hover{background:var(--ink);border-color:var(--ink);transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.15)}
   /* ===== 分录实战 ===== */
   .je-scene{
     background:var(--card);border:1px solid var(--line);border-radius:14px;
@@ -926,6 +943,14 @@ function openChapter(subId, chId){
       <div class="ch-intro">${ch.intro}</div>
       ${renderBlocks(ch.blocks)}
       ${masterBox}
+      ${qTotal > 0 ? `
+      <div class="ch-practice-cta">
+        <div class="cta-tt">学完本章，趁热打铁检验掌握度</div>
+        <button class="mini-btn gold" onclick="startQuiz('chapter','${chId}')">
+          🎯 开始本章重点难点练习（${qTotal} 题） →
+        </button>
+        <div class="cta-hint">只抽取本章配套题目，答对 ≥80% 自动标记为「已掌握本章」</div>
+      </div>` : ""}
       <div class="article-nav">
         <button onclick="openChapter('${subId}','${prev?prev.id:chId}')" style="${prev?"":"visibility:hidden"}">
           <span class="dir">← 上一章</span>${prev?prev.title:""}
@@ -2042,16 +2067,20 @@ function openPractice(){
 }
 
 /* ==================== 答题引擎 ==================== */
-function startQuiz(mode){
+function startQuiz(mode, chapterId){
   let list;
   if(mode === 'wrong'){
     const ids = Object.keys(wrongMap);
     if(ids.length === 0){ alert("错题本是空的，先去题库练习吧！"); return; }
     list = ids.map(getQ);
+  } else if(mode === 'chapter'){
+    /* 按章节抽取：只练本章题目（重点难点），打乱顺序 */
+    list = QUIZ.filter(q => q.ch === chapterId).sort(() => Math.random() - 0.5);
+    if(list.length === 0){ alert("本章暂无配套题目"); return; }
   } else {
     list = [...QUIZ].sort(() => Math.random() - 0.5).slice(0, 10);
   }
-  quizSession = { list, idx:0, rightCount:0, mode };
+  quizSession = { list, idx:0, rightCount:0, mode, chapterId };
   renderQuestion();
 }
 
@@ -2066,7 +2095,7 @@ function renderQuestion(){
   const scrollTop = (idx === 0);
   main.innerHTML = `
   <div class="view show">
-    <div class="breadcrumb"><a onclick="openPractice()">练习中心</a> / ${quizSession.mode==='wrong'?'错题重做':'题库练习'}</div>
+    <div class="breadcrumb"><a onclick="openPractice()">练习中心</a> / ${quizSession.mode==='wrong'?'错题重做':(quizSession.mode==='chapter'?'本章重点难点练习':'题库练习')}</div>
     <div class="quiz-progress">
       <span>第 ${idx+1} / ${list.length} 题</span>
       <div class="bar"><i style="width:${(idx)/list.length*100}%"></i></div>
@@ -2134,13 +2163,18 @@ function nextQuestion(){
 }
 
 function showResult(){
-  const { list, rightCount, mode } = quizSession;
+  const { list, rightCount, mode, chapterId } = quizSession;
   const pct = Math.round(rightCount/list.length*100);
   let verdict, color;
   if(pct >= 90){ verdict = "🎉 优秀！知识点已牢固掌握"; color = "var(--teal)"; }
   else if(pct >= 60){ verdict = "💪 及格，继续巩固薄弱环节"; color = "var(--gold)"; }
   else { verdict = "📖 建议回到对应章节精读后再来"; color = "var(--vermillion)"; }
   const left = Object.keys(wrongMap).length;
+  /* 章节模式：再练一轮带 chapterId；并提供「返回本章」 */
+  const retry = mode==='chapter' ? `startQuiz('chapter','${chapterId}')` : `startQuiz('${mode}')`;
+  const backChapter = mode==='chapter'
+    ? `<button class="mini-btn" style="padding:12px 26px;font-size:14px" onclick="openChapterOf('${chapterId}')">返回本章学习 ←</button>`
+    : ``;
   main.innerHTML = `
   <div class="view show">
     <div class="breadcrumb"><a onclick="openPractice()">练习中心</a> / 本轮成绩</div>
@@ -2149,13 +2183,25 @@ function showResult(){
       <div class="verdict" style="color:${color}">${verdict}</div>
       <div class="sub">本轮 ${list.length} 题，答对 ${rightCount} 题 · 当前错题本剩余 ${left} 题</div>
       <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-        <button class="mini-btn gold" style="padding:12px 26px;font-size:14px" onclick="startQuiz('${mode}')">再练一轮</button>
+        <button class="mini-btn gold" style="padding:12px 26px;font-size:14px" onclick="${retry}">再练一轮</button>
+        ${backChapter}
         <button class="mini-btn" style="padding:12px 26px;font-size:14px" onclick="startQuiz('wrong')">攻克错题本（${left}）</button>
         <button class="mini-btn" style="padding:12px 26px;font-size:14px" onclick="openPractice()">返回练习中心</button>
       </div>
     </div>
   </div>`;
   window.scrollTo({top:0});
+}
+
+/* 按章节 id 反查所属科目并打开该章文章（用于练完题返回本章） */
+function openChapterOf(chId){
+  for(const sub of DATA){
+    if(sub.chapters.some(c => c.id === chId)){
+      openChapter(sub.id, chId);
+      return;
+    }
+  }
+  goHome();
 }
 
 /* ==================== 分录实战 ==================== */
