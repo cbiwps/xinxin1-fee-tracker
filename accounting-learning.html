@@ -3679,6 +3679,313 @@ const QUIZ = [
    opts:["正确","错误"],
    ans:1,
    exp:"此种情形属无过失性辞退：用人单位提前30日以书面形式通知劳动者本人或额外支付1个月工资后，方可解除劳动合同，并需支付经济补偿。"},
+
+  /* ============ 第五批：多选 + 不定项 q413-q466 ============ */
+  /* ---- p1 会计概述 ---- */
+  {id:"q413", sub:"practice", ch:"p1", type:"multi",
+   stem:"下列各项中，属于会计基本假设的有（　）。",
+   opts:["会计主体","持续经营","会计分期","货币计量"],
+   ans:[0,1,2,3],
+   exp:"四大会计基本假设：会计主体、持续经营、会计分期、货币计量。"},
+  {id:"q414", sub:"practice", ch:"p1", type:"multi",
+   stem:"下列各项中，属于会计信息质量要求的有（　）。",
+   opts:["可靠性","可比性","实质重于形式","谨慎性"],
+   ans:[0,1,2,3],
+   exp:"八大信息质量要求：可靠性、相关性、可理解性、可比性、实质重于形式、重要性、谨慎性、及时性。"},
+  {id:"q415", sub:"practice", ch:"p1", type:"indef",
+   stem:"甲公司2025年发生下列业务：①签订下年度供货合同；②预收客户货款10万元，商品未发出；③销售商品一批价款50万元，货款已收；④预提本季度银行借款利息。根据权责发生制，下列表述正确的有（　）。",
+   opts:["业务①不应确认为当期收入","业务②应确认为当期收入","业务③应确认为当期收入","业务④不应确认为当期费用"],
+   ans:[0,2],
+   exp:"权责发生制下：①合同未履行不确认收入；②预收货款是负债（合同负债），不确认收入；③商品已销售、控制权已转移，确认收入50万元；④预提利息属于当期费用，应确认。"},
+
+  /* ---- p2 资产 ---- */
+  {id:"q416", sub:"practice", ch:"p2", type:"multi",
+   stem:"下列各项中，应通过\"其他应收款\"科目核算的有（　）。",
+   opts:["应收的各种赔款","应收的出租包装物租金","存出保证金","代购货单位垫付的运杂费"],
+   ans:[0,1,2],
+   exp:"其他应收款核算：赔款、罚款、出租包装物租金、存出保证金、职工垫付款项等。代购货方垫付的运杂费计入\"应收账款\"。"},
+  {id:"q417", sub:"practice", ch:"p2", type:"multi",
+   stem:"下列各项中，影响企业当期损益（利润）的有（　）。",
+   opts:["交易性金融资产公允价值变动损失","坏账准备计提","应收账款实际发生坏账","应收票据贴现息"],
+   ans:[0,1,3],
+   exp:"交易性金融资产公允价值变动计入公允价值变动损益；计提坏账准备计入信用减值损失；实际发生坏账（借：坏账准备 贷：应收账款）不影响损益；应收票据贴现息计入财务费用。"},
+  {id:"q418", sub:"practice", ch:"p2", type:"indef",
+   stem:"甲公司为增值税一般纳税人，2025年3月10日购入乙公司股票100万股作为交易性金融资产，支付价款500万元（其中含已宣告未发放现金股利20万元），另支付交易费用2万元，增值税0.12万元。3月20日收到上述股利20万元。不考虑其他因素，下列表述正确的有（　）。",
+   opts:["交易性金融资产入账成本为480万元","交易费用2万元计入投资收益","已宣告未发放的股利2万元计入应收股利","3月20日收到股利时确认投资收益20万元"],
+   ans:[0,1,2],
+   exp:"入账成本=500-20=480万元（已宣告未发放股利单独计应收股利）；交易费用2万元计入投资收益借方；收到股利时冲减应收股利，不确认投资收益。"},
+
+  /* ---- p3 存货 ---- */
+  {id:"q419", sub:"practice", ch:"p3", type:"multi",
+   stem:"下列各项中，应计入企业存货成本的有（　）。",
+   opts:["材料采购过程中的运输费","材料入库前的挑选整理费","进口原材料的关税","一般纳税人可抵扣的增值税进项税额"],
+   ans:[0,1,2],
+   exp:"存货成本包括：买价、运杂费、运输途中合理损耗、入库前挑选整理费、进口关税等。可抵扣的增值税进项税不计入存货成本。"},
+  {id:"q420", sub:"practice", ch:"p3", type:"multi",
+   stem:"下列各项中，属于企业存货的有（　）。",
+   opts:["库存产成品","在产品","受托代销商品","委托加工物资"],
+   ans:[0,1,3],
+   exp:"存货包括原材料、在产品、库存商品、包装物、低值易耗品、委托加工物资等。受托代销商品所有权不属于本企业，不计入本企业存货。"},
+  {id:"q421", sub:"practice", ch:"p3", type:"indef",
+   stem:"甲公司2025年12月31日A材料实际成本为100万元，市场购买价格为90万元，预计销售费用和相关税费为5万元。A材料专门用于生产甲产品，所产甲产品的可变现净值高于其成本。下列表述正确的有（　）。",
+   opts:["A材料期末应按成本100万元计量","A材料应计提存货跌价准备10万元","A材料应计提存货跌价准备5万元","因所产产品未减值，材料不计提跌价准备"],
+   ans:[0,3],
+   exp:"用于生产的材料：若产成品未减值（可变现净值高于成本），即使材料市价下跌，材料仍按成本计量，不计提跌价准备。"},
+
+  /* ---- p4 固定资产 ---- */
+  {id:"q422", sub:"practice", ch:"p4", type:"multi",
+   stem:"下列各项中，影响固定资产折旧的因素有（　）。",
+   opts:["固定资产原价","预计净残值","固定资产减值准备","固定资产的使用寿命"],
+   ans:[0,1,2,3],
+   exp:"影响折旧的四因素：原价、预计净残值、已计提的减值准备、预计使用寿命。"},
+  {id:"q423", sub:"practice", ch:"p4", type:"multi",
+   stem:"下列固定资产中，不应计提折旧的有（　）。",
+   opts:["已提足折旧仍继续使用的设备","单独计价入账的土地","闲置的厂房","经营租出的设备"],
+   ans:[0,1],
+   exp:"不计提折旧：已提足折旧仍使用的、单独计价入账的土地、改扩建停用的。闲置厂房、经营租出设备均需计提折旧。"},
+  {id:"q424", sub:"practice", ch:"p4", type:"indef",
+   stem:"甲公司为增值税一般纳税人，2025年6月购入需要安装的生产设备一台，增值税专用发票注明价款200万元、增值税26万元，支付运输费5万元（增值税0.45万元），安装领用原材料10万元（购进时进项税1.3万元），支付安装工人工资3万元。设备于当月安装完毕达到预定可使用状态。下列表述正确的有（　）。",
+   opts:["设备入账价值为218万元","设备入账价值为244万元","领用原材料的进项税1.3万元需转出","设备从7月开始计提折旧"],
+   ans:[0,3],
+   exp:"入账价值=200+5+10+3=218万元（增值税可抵扣不计入成本）；全面营改增后领用自产/外购原材料用于设备安装无需进项税转出；当月达到预定可使用状态的固定资产，次月起计提折旧（7月开始）。"},
+
+  /* ---- p5 无形资产 ---- */
+  {id:"q425", sub:"practice", ch:"p5", type:"multi",
+   stem:"下列各项中，属于无形资产的有（　）。",
+   opts:["专利权","非专利技术","商标权","商誉"],
+   ans:[0,1,2],
+   exp:"无形资产：专利权、非专利技术、商标权、著作权、土地使用权、特许权。商誉因不可辨认，不属于无形资产。"},
+  {id:"q426", sub:"practice", ch:"p5", type:"multi",
+   stem:"下列关于无形资产摊销的表述中，正确的有（　）。",
+   opts:["使用寿命有限的无形资产应进行摊销","使用寿命不确定的无形资产不摊销","无形资产摊销额一律计入管理费用","无形资产自可供使用当月起开始摊销"],
+   ans:[0,1,3],
+   exp:"使用寿命有限的无形资产摊销：当月增加当月开始摊销、当月减少当月停止摊销。摊销额按用途计入管理费用/制造费用/其他业务成本等，并非一律计入管理费用。"},
+  {id:"q427", sub:"practice", ch:"p5", type:"indef",
+   stem:"甲公司自行研究开发一项专利技术，研究阶段发生支出100万元，开发阶段满足资本化条件前发生支出50万元、满足资本化条件后发生支出200万元。研发完成后该专利技术达到预定用途，预计使用寿命10年。下列表述正确的有（　）。",
+   opts:["无形资产入账价值为200万元","无形资产入账价值为350万元","研究阶段支出100万元计入当期损益","开发阶段不满足资本化条件的50万元计入当期损益"],
+   ans:[0,2,3],
+   exp:"研究阶段全部费用化（100万）；开发阶段不满足资本化条件的费用化（50万）；满足资本化条件的200万元计入无形资产成本。"},
+
+  /* ---- p6 负债 ---- */
+  {id:"q428", sub:"practice", ch:"p6", type:"multi",
+   stem:"下列各项中，应通过\"应交税费\"科目核算的有（　）。",
+   opts:["增值税","消费税","城市维护建设税","耕地占用税"],
+   ans:[0,1,2],
+   exp:"\"应交税费\"核算增值税、消费税、城建税、房产税、车船税、土地使用税、所得税等。耕地占用税、车辆购置税、契税、印花税不通过\"应交税费\"，直接计入相关资产成本或管理费用。"},
+  {id:"q429", sub:"practice", ch:"p6", type:"multi",
+   stem:"下列各项中，应通过\"应付职工薪酬\"科目核算的有（　）。",
+   opts:["职工工资","职工福利费","社会保险费","住房公积金"],
+   ans:[0,1,2,3],
+   exp:"应付职工薪酬包括：工资、奖金、津贴、职工福利费、社保（医疗、养老、失业、工伤、生育）、住房公积金、工会经费、职工教育经费、非货币性福利等。"},
+  {id:"q430", sub:"practice", ch:"p6", type:"indef",
+   stem:"甲公司为增值税一般纳税人，将自产的100台空调作为福利发放给生产车间职工。每台空调成本为2000元，市场售价为3000元（不含增值税），适用增值税率13%。下列表述正确的有（　）。",
+   opts:["应确认应付职工薪酬33.9万元","应确认主营业务收入30万元","应结转主营业务成本20万元","该业务不确认增值税销项税"],
+   ans:[0,1,2],
+   exp:"自产产品用于职工福利应视同销售：确认收入=100×3000=30万元；销项税=30×13%=3.9万元；应付职工薪酬=33.9万元；同时结转成本=100×2000=20万元。"},
+
+  /* ---- p7 所有者权益 ---- */
+  {id:"q431", sub:"practice", ch:"p7", type:"multi",
+   stem:"下列各项中，会引起所有者权益总额发生增减变动的有（　）。",
+   opts:["接受投资者追加投资","用盈余公积转增资本","股东大会宣告分配现金股利","资本公积转增资本"],
+   ans:[0,2],
+   exp:"接受投资：资产+、实收资本+，权益总额增加；宣告现金股利：利润分配-、应付股利+，权益总额减少。盈余公积/资本公积转增资本均为权益内部一增一减，总额不变。"},
+  {id:"q432", sub:"practice", ch:"p7", type:"multi",
+   stem:"下列各项中，属于留存收益的有（　）。",
+   opts:["法定盈余公积","任意盈余公积","未分配利润","资本公积"],
+   ans:[0,1,2],
+   exp:"留存收益=盈余公积（法定+任意）+未分配利润。资本公积不属于留存收益。"},
+  {id:"q433", sub:"practice", ch:"p7", type:"indef",
+   stem:"甲公司2025年年初未分配利润为贷方100万元，本年实现净利润500万元，按10%提取法定盈余公积，宣告发放现金股利200万元。下列表述正确的有（　）。",
+   opts:["本年提取法定盈余公积50万元","年末未分配利润为350万元","年末未分配利润为250万元","所有者权益本年净减少150万元"],
+   ans:[0,1],
+   exp:"提取法定盈余公积=500×10%=50万元；年末未分配利润=100+500-50-200=350万元；所有者权益变动：+500（净利润）-200（股利）=+300万元。"},
+
+  /* ---- p8 收入费用利润 ---- */
+  {id:"q434", sub:"practice", ch:"p8", type:"multi",
+   stem:"下列各项中，应计入工业企业其他业务收入的有（　）。",
+   opts:["销售原材料收入","出租固定资产租金收入","出售固定资产净收益","转让商标使用权收入"],
+   ans:[0,1,3],
+   exp:"其他业务收入：销售材料、出租固定资产/无形资产、转让无形资产使用权（如商标许可）。出售固定资产净收益计入资产处置损益，不属于收入。"},
+  {id:"q435", sub:"practice", ch:"p8", type:"multi",
+   stem:"下列各项中，应计入财务费用的有（　）。",
+   opts:["银行承兑汇票手续费","短期借款利息支出","销售商品发生的现金折扣","财务部门办公设备折旧费"],
+   ans:[0,1,2],
+   exp:"财务费用：利息支出（减利息收入）、汇兑损益、银行手续费、现金折扣。财务部门办公设备折旧计入管理费用。"},
+  {id:"q436", sub:"practice", ch:"p8", type:"indef",
+   stem:"甲公司2025年12月1日销售商品一批，价款100万元，增值税13万元，规定现金折扣条件为2/10、1/20、n/30（计算现金折扣时不考虑增值税）。购货方于12月15日付款。下列表述正确的有（　）。",
+   opts:["12月1日确认主营业务收入100万元","12月15日实际收款112万元","12月15日发生现金折扣1万元计入财务费用","12月15日应冲减主营业务收入1万元"],
+   ans:[0,1,2],
+   exp:"现金折扣按不含税价款计算：1%×100=1万元计入财务费用；实际收款=113-1=112万元；不冲减收入（商业折扣才冲收入）。"},
+
+  /* ---- p9 财务报告 ---- */
+  {id:"q437", sub:"practice", ch:"p9", type:"multi",
+   stem:"下列各项中，属于企业现金流量表\"经营活动产生的现金流量\"的有（　）。",
+   opts:["销售商品收到的现金","购买原材料支付的现金","支付生产工人工资","购建固定资产支付的现金"],
+   ans:[0,1,2],
+   exp:"经营活动：销售/购买商品、支付工资、税费等。购建固定资产属于投资活动现金流量。"},
+  {id:"q438", sub:"practice", ch:"p9", type:"multi",
+   stem:"下列各项中，影响企业营业利润的有（　）。",
+   opts:["管理费用","税金及附加","营业外收入","资产减值损失"],
+   ans:[0,1,3],
+   exp:"营业利润=营业收入-营业成本-税金及附加-销售/管理/研发/财务费用-资产减值损失+公允价值变动收益+投资收益等。营业外收入不影响营业利润，只影响利润总额。"},
+  {id:"q439", sub:"practice", ch:"p9", type:"indef",
+   stem:"甲公司2025年度有关损益类科目发生额如下（单位：万元）：主营业务收入1000，主营业务成本600，其他业务收入100，其他业务成本60，税金及附加50，销售费用40，管理费用80，财务费用20，营业外收入30，营业外支出10，所得税费用80。下列表述正确的有（　）。",
+   opts:["营业利润为250万元","利润总额为270万元","净利润为190万元","营业利润为220万元"],
+   ans:[0,1,2],
+   exp:"营业利润=1000+100-600-60-50-40-80-20=250万元；利润总额=250+30-10=270万元；净利润=270-80=190万元。"},
+
+  /* ---- p10 管理会计 ---- */
+  {id:"q440", sub:"practice", ch:"p10", type:"multi",
+   stem:"下列各项中，属于固定成本的有（　）。",
+   opts:["厂房折旧费","管理人员工资","直接材料费","职工培训费"],
+   ans:[0,1,3],
+   exp:"固定成本：与产量无关的成本，如厂房折旧、管理人员工资、广告费、培训费、研发费。直接材料费属于变动成本。"},
+  {id:"q441", sub:"practice", ch:"p10", type:"multi",
+   stem:"下列各项中，属于管理会计工具方法的有（　）。",
+   opts:["战略地图","本量利分析","变动成本法","完全成本法"],
+   ans:[0,1,2],
+   exp:"管理会计工具：战略地图、作业成本法、本量利分析、变动成本法、平衡计分卡等。完全成本法是财务会计对外报告的方法。"},
+  {id:"q442", sub:"practice", ch:"p10", type:"indef",
+   stem:"甲产品单位售价200元，单位变动成本120元，固定成本总额40000元，预计销售量1000件。下列表述正确的有（　）。",
+   opts:["单位边际贡献为80元","盈亏临界点销售量为500件","预计利润为40000元","安全边际率为50%"],
+   ans:[0,1,2,3],
+   exp:"单位边际贡献=200-120=80元；盈亏临界点销量=40000÷80=500件；预计利润=80×1000-40000=40000元；安全边际率=(1000-500)/1000=50%。"},
+
+  /* ---- l1 总论 ---- */
+  {id:"q443", sub:"law", ch:"l1", type:"multi",
+   stem:"下列各项中，属于我国法的形式的有（　）。",
+   opts:["宪法","法律","行政法规","地方性法规"],
+   ans:[0,1,2,3],
+   exp:"我国法的形式：宪法（最高）、法律（全国人大及常委会）、行政法规（国务院）、地方性法规、规章、自治条例单行条例等。"},
+  {id:"q444", sub:"law", ch:"l1", type:"multi",
+   stem:"下列各项中，属于法律事件的有（　）。",
+   opts:["自然人的出生","自然灾害","重大政策变更","签订买卖合同"],
+   ans:[0,1,2],
+   exp:"法律事件（不以当事人意志为转移）：自然灾害、人的出生死亡、时间流逝、重大政策变动。签订合同属于法律行为。"},
+  {id:"q445", sub:"law", ch:"l1", type:"indef",
+   stem:"甲公司与乙公司因合同纠纷拟通过法律途径解决。已知合同履行地在A市、甲公司住所地在B市、乙公司住所地在C市、合同签订地在D市。合同中约定：\"因本合同发生争议，由合同签订地人民法院管辖\"。下列表述正确的有（　）。",
+   opts:["该管辖协议有效","本案应由D市人民法院管辖","本案应由B市人民法院管辖","当事人也可选择向仲裁机构申请仲裁"],
+   ans:[0,1],
+   exp:"合同纠纷协议管辖：可选择被告住所地、合同履行地、合同签订地、原告住所地、标的物所在地法院；协议管辖有效时优先适用。仲裁须有书面仲裁协议，本题未约定仲裁条款，不能直接申请仲裁。"},
+
+  /* ---- l2 会计法律制度 ---- */
+  {id:"q446", sub:"law", ch:"l2", type:"multi",
+   stem:"下列各项中，属于会计核算内容的有（　）。",
+   opts:["款项和有价证券的收付","财物的收发、增减和使用","债权债务的发生和结算","资本、基金的增减"],
+   ans:[0,1,2,3],
+   exp:"《会计法》规定的会计核算内容：款项有价证券收付、财物收发增减使用、债权债务发生结算、资本基金增减、收入支出费用成本计算、财务成果计算处理等。"},
+  {id:"q447", sub:"law", ch:"l2", type:"multi",
+   stem:"下列各项中，属于会计档案的有（　）。",
+   opts:["会计凭证","会计账簿","财务会计报告","银行对账单"],
+   ans:[0,1,2,3],
+   exp:"会计档案：会计凭证（原始、记账）、会计账簿（总账、明细、日记账等）、财务报告、银行对账单、余额调节表、会计档案移交/保管/销毁清册等。"},
+  {id:"q448", sub:"law", ch:"l2", type:"indef",
+   stem:"某国有大型企业准备设置总会计师岗位。下列关于总会计师的表述中，符合会计法律制度规定的有（　）。",
+   opts:["总会计师是单位行政领导成员","总会计师协助单位负责人工作","总会计师的任职资格由国务院规定","大、中型企业必须设置总会计师"],
+   ans:[0,1,2],
+   exp:"总会计师是单位行政领导成员，协助单位负责人工作；国有的和国有资产占控股地位或主导地位的大、中型企业必须设置总会计师（并非所有大、中型企业）。"},
+
+  /* ---- l3 支付结算 ---- */
+  {id:"q449", sub:"law", ch:"l3", type:"multi",
+   stem:"下列各项中，属于票据基本当事人的有（　）。",
+   opts:["出票人","付款人","收款人","保证人"],
+   ans:[0,1,2],
+   exp:"票据基本当事人：出票人、付款人、收款人。非基本当事人：背书人、被背书人、保证人、承兑人。"},
+  {id:"q450", sub:"law", ch:"l3", type:"multi",
+   stem:"下列各项中，属于银行结算账户的有（　）。",
+   opts:["基本存款账户","一般存款账户","专用存款账户","临时存款账户"],
+   ans:[0,1,2,3],
+   exp:"银行结算账户四类：基本存款账户（主办）、一般存款账户、专用存款账户、临时存款账户。"},
+  {id:"q451", sub:"law", ch:"l3", type:"indef",
+   stem:"甲公司向乙公司签发一张金额为50万元的银行承兑汇票，到期日为2025年6月1日，承兑银行为A银行。乙公司将该汇票背书转让给丙公司，丙公司又背书转让给丁公司。丁公司于2025年6月5日向A银行提示付款。下列表述正确的有（　）。",
+   opts:["该汇票提示付款期限为到期日起10日","丁公司6月5日提示付款符合规定","A银行应无条件支付票款","若A银行拒付，丁公司可向甲、乙、丙公司追索"],
+   ans:[0,1,2,3],
+   exp:"商业汇票提示付款期限：到期日起10日；6月5日在期限内；承兑银行应无条件付款；被拒绝付款的，持票人可对出票人、背书人、承兑人行使追索权。"},
+
+  /* ---- l4 增值税消费税 ---- */
+  {id:"q452", sub:"law", ch:"l4", type:"multi",
+   stem:"下列各项中，应视同销售缴纳增值税的有（　）。",
+   opts:["将自产货物用于集体福利","将委托加工货物无偿赠送他人","将外购货物用于个人消费","将自产货物分配给股东"],
+   ans:[0,1,3],
+   exp:"视同销售：自产/委托加工货物用于投资、分配、赠送、集体福利、个人消费均视同销售；外购货物用于投资、分配、赠送视同销售；外购货物用于集体福利、个人消费不视同销售（进项税转出）。"},
+  {id:"q453", sub:"law", ch:"l4", type:"multi",
+   stem:"下列各项中，属于消费税征税范围的有（　）。",
+   opts:["高档化妆品","实木地板","电动汽车","游艇"],
+   ans:[0,1,3],
+   exp:"消费税15个税目：烟、酒、高档化妆品、贵重首饰及珠宝玉石、鞭炮焰火、成品油、摩托车、小汽车（含超豪华小汽车）、高尔夫球及球具、高档手表、游艇、木制一次性筷子、实木地板、电池、涂料。电动汽车不属于\"小汽车\"税目，不征消费税。"},
+  {id:"q454", sub:"law", ch:"l4", type:"indef",
+   stem:"甲公司为增值税一般纳税人，2025年5月销售自产高档化妆品一批，开具增值税专用发票注明价款200万元、增值税26万元；另收取包装物押金5万元（单独记账，已逾期未收回）。已知高档化妆品消费税税率15%。下列表述正确的有（　）。",
+   opts:["增值税销项税额为26万元","包装物押金5万元应并入销售额计税","应纳消费税30万元","应纳消费税30.66万元"],
+   ans:[0,1,3],
+   exp:"包装物押金：逾期未收回时应并入销售额计税（视为含税收入）。增值税销项税=200×13%=26万元；押金不含税=5÷1.13=4.42万元；消费税=(200+4.42)×15%=30.66万元。"},
+
+  /* ---- l5 所得税 ---- */
+  {id:"q455", sub:"law", ch:"l5", type:"multi",
+   stem:"下列各项中，在计算企业所得税应纳税所得额时不得扣除的有（　）。",
+   opts:["税收滞纳金","罚金、罚款和被没收财物的损失","公益性捐赠支出（在年度利润总额12%以内）","企业所得税税款"],
+   ans:[0,1,3],
+   exp:"不得扣除：税收滞纳金、罚金罚款没收损失、非广告性赞助、企业所得税税款、超过规定标准的捐赠等。12%以内的公益性捐赠可据实扣除。"},
+  {id:"q456", sub:"law", ch:"l5", type:"multi",
+   stem:"下列各项中，属于个人所得税综合所得的有（　）。",
+   opts:["工资、薪金所得","劳务报酬所得","稿酬所得","特许权使用费所得"],
+   ans:[0,1,2,3],
+   exp:"个人所得税综合所得四项：工资薪金、劳务报酬、稿酬、特许权使用费（按纳税年度合并计税）。经营所得、利息股息红利、财产租赁/转让、偶然所得分类计税。"},
+  {id:"q457", sub:"law", ch:"l5", type:"indef",
+   stem:"中国居民个人王某2025年每月取得工资20000元，每月减除费用5000元，每月专项扣除（三险一金）3000元，正在偿还首套住房贷款利息（每月定额扣除1000元），子女正在接受义务教育（夫妻约定由王某全额扣除，每月1000元）。已知累计应纳税所得额不超过36000元的部分预扣率3%。2025年1月王某工资应预扣预缴个人所得税（不考虑其他因素）：",
+   opts:["1月累计应纳税所得额为10000元","1月应预扣预缴个人所得税300元","1月累计应纳税所得额为11000元","1月应预扣预缴个人所得税330元"],
+   ans:[0,1],
+   exp:"累计应纳税所得额=20000-5000（起征点）-3000（专项扣除）-1000（房贷利息）-1000（子女教育）=10000元；应预扣预缴=10000×3%=300元。"},
+
+  /* ---- l6 财产行为税 ---- */
+  {id:"q458", sub:"law", ch:"l6", type:"multi",
+   stem:"下列各项中，属于房产税征税范围的有（　）。",
+   opts:["城市的房屋","县城的房屋","建制镇的房屋","农村的房屋"],
+   ans:[0,1,2],
+   exp:"房产税征税范围：城市、县城、建制镇、工矿区的房屋。农村房屋不征收房产税。"},
+  {id:"q459", sub:"law", ch:"l6", type:"multi",
+   stem:"下列各项中，属于印花税征税范围的有（　）。",
+   opts:["买卖合同","借款合同","营业账簿","营业执照"],
+   ans:[0,1,2],
+   exp:"印花税征税范围：合同（买卖、借款、租赁、保险等）、产权转移书据、营业账簿、证券交易。营业执照不属于印花税征税范围（2018年5月起取消）。"},
+  {id:"q460", sub:"law", ch:"l6", type:"indef",
+   stem:"甲公司2025年将一栋原值1000万元的房产用于对外投资联营，约定每年收取固定利润分红50万元，不承担投资风险。已知当地规定计算房产余值的扣除比例为30%。下列表述正确的有（　）。",
+   opts:["该房产应由被投资方按房产余值代缴房产税","该房产应由甲公司按租金收入缴纳房产税","甲公司当年应纳房产税6万元","甲公司当年应纳房产税8.4万元"],
+   ans:[1,3],
+   exp:"以房产投资联营、收取固定收入不承担风险的，实际是以联营名义取得房产租金，应由投资方按租金收入缴纳房产税=50×12%=6万元。注意：是按租金12%税率计算，而非按余值。"},
+
+  /* ---- l7 税收征管 ---- */
+  {id:"q461", sub:"law", ch:"l7", type:"multi",
+   stem:"下列各项中，属于税务机关税款征收措施的有（　）。",
+   opts:["责令缴纳","税收保全措施","强制执行措施","阻止出境"],
+   ans:[0,1,2,3],
+   exp:"税款征收措施：责令缴纳、责令提供纳税担保、税收保全、强制执行、阻止出境、加收滞纳金等。"},
+  {id:"q462", sub:"law", ch:"l7", type:"multi",
+   stem:"下列各项中，属于纳税申报方式的有（　）。",
+   opts:["直接申报","邮寄申报","数据电文申报","简易申报"],
+   ans:[0,1,2,3],
+   exp:"纳税申报方式：直接申报（上门）、邮寄申报、数据电文申报（网上）、简易申报、简并征期等。"},
+  {id:"q463", sub:"law", ch:"l7", type:"indef",
+   stem:"甲公司2025年6月15日被税务机关检查发现，5月份应纳税款10万元未按期缴纳。税务机关责令其6月30日前缴纳，但甲公司逾期仍未缴纳，且有转移应纳税商品的迹象。下列表述正确的有（　）。",
+   opts:["税务机关可责成甲公司提供纳税担保","如甲公司不能提供担保，税务机关可采取税收保全措施","若采取强制执行措施，须经县以上税务局（分局）局长批准","税务机关可对甲公司处以50%以上5倍以下罚款"],
+   ans:[0,1,2,3],
+   exp:"纳税担保→税收保全→强制执行三步递进；强制执行须县以上税务局长批准；纳税人逾期未缴且有逃税迹象的，税务机关可处不缴或少缴税款50%以上5倍以下罚款。"},
+
+  /* ---- l8 劳动合同社保 ---- */
+  {id:"q464", sub:"law", ch:"l8", type:"multi",
+   stem:"下列各项中，属于劳动合同必备条款的有（　）。",
+   opts:["劳动合同期限","工作内容和工作地点","劳动报酬","试用期"],
+   ans:[0,1,2],
+   exp:"劳动合同必备条款：合同期限、工作内容地点、工作时间休息休假、劳动报酬、社保、劳动保护等。试用期、培训、保密、补充保险属于约定条款（非必备）。"},
+  {id:"q465", sub:"law", ch:"l8", type:"multi",
+   stem:"下列各项中，用人单位应当向劳动者支付经济补偿的有（　）。",
+   opts:["由用人单位提出并与劳动者协商一致解除劳动合同","劳动者因用人单位未及时足额支付劳动报酬而解除合同","用人单位依法裁减人员","劳动合同期满用人单位维持原条件续订而劳动者不同意续订"],
+   ans:[0,1,2],
+   exp:"经济补偿支付情形：协商一致由单位提出、劳动者因单位过错解除、无过失性辞退、经济性裁员、合同期满单位不续订（或降低条件续订）等。单位维持原条件续订而劳动者不同意续订的，无需支付经济补偿。"},
+  {id:"q466", sub:"law", ch:"l8", type:"indef",
+   stem:"张某于2022年7月1日入职甲公司，月工资8000元，当地上年度职工月平均工资为5000元。2025年6月30日，甲公司因生产经营发生严重困难依法与张某解除劳动合同（双方协商一致）。下列表述正确的有（　）。",
+   opts:["甲公司应向张某支付经济补偿","经济补偿年限为3年","经济补偿金额为24000元","经济补偿金额为16000元"],
+   ans:[0,1,3],
+   exp:"协商一致由单位提出解除应支付经济补偿；工作年限=2022.7-2025.6=3年（满1年付1个月工资）；月工资8000元低于社平3倍（5000×3=15000元），按实际工资计：经济补偿=3×8000=24000元。"},
 ];
 
 /* ==================== 分录实战数据 ==================== */
@@ -4115,6 +4422,8 @@ function openSea(){
     <div class="stats-row" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
       <div class="stat-card"><div class="num">${QUIZ.length}</div><div class="lbl">题库总量</div></div>
       <div class="stat-card"><div class="num">${singleCnt}</div><div class="lbl">单选题</div></div>
+      <div class="stat-card"><div class="num">${typeCount('multi')}</div><div class="lbl">多选题</div></div>
+      <div class="stat-card"><div class="num">${typeCount('indef')}</div><div class="lbl">不定项选择题</div></div>
       <div class="stat-card"><div class="num">${judgeCnt}</div><div class="lbl">判断题</div></div>
       <div class="stat-card"><div class="num">${wrongCount}</div><div class="lbl">错题待攻克</div></div>
       <div class="stat-card"><div class="num">${acc}%</div><div class="lbl">历史正确率</div></div>
@@ -4123,11 +4432,19 @@ function openSea(){
     <div class="section-title">📅 近 5 年真题 <small>2024-2025 年题已按最新政策更新</small></div>
     <div class="tool-grid">${yearCards}</div>
 
-    <div class="section-title">🎯 题型专项 <small>单选 / 判断 分类突破</small></div>
+    <div class="section-title">🎯 题型专项 <small>单选 / 多选 / 不定项 / 判断 分类突破</small></div>
     <div class="tool-grid">
       <div class="tool-card" onclick="startSeaQuiz(QUIZ.filter(q=>q.type==='single').sort(()=>Math.random()-0.5), '单选题专项')">
         <div class="icon">⭕</div><h3>单选题专项</h3>
         <p>${singleCnt} 道单选题，集中训练概念辨析与计算判断。</p>
+      </div>
+      <div class="tool-card" onclick="startSeaQuiz(QUIZ.filter(q=>q.type==='multi').sort(()=>Math.random()-0.5), '多选题专项')">
+        <div class="icon">☑️</div><h3>多选题专项</h3>
+        <p>${typeCount('multi')} 道多选题，需全部选对方可得分，专攻易漏选陷阱。</p>
+      </div>
+      <div class="tool-card" onclick="startSeaQuiz(QUIZ.filter(q=>q.type==='indef').sort(()=>Math.random()-0.5), '不定项选择题专项')">
+        <div class="icon">🧩</div><h3>不定项选择题专项</h3>
+        <p>${typeCount('indef')} 道不定项题，可能 1 个或多个正确答案，模拟真实案例分析。</p>
       </div>
       <div class="tool-card" onclick="startSeaQuiz(QUIZ.filter(q=>q.type==='judge').sort(()=>Math.random()-0.5), '判断题专项')">
         <div class="icon">✓</div><h3>判断题专项</h3>
@@ -4315,10 +4632,13 @@ function renderExam(){
   const q = s.list[s.idx];
   const sub = subName(q.sub);
   const chTitle = DATA.flatMap(cm=>cm.chapters).find(c=>c.id===q.ch)?.title || "";
-  const keys = ["A","B","C","D"];
+  const keys = ["A","B","C","D","E","F"];
   const picked = s.answers[q.id];
+  const multi = isMultiType(q.type);
+  const pickedSet = Array.isArray(picked) ? picked : (picked==null?[]:[picked]);
   const isMarked = !!s.marked[q.id];
   const answeredCount = Object.keys(s.answers).length;
+  const multiHint = multi ? `<div style="margin:6px 0 12px;font-size:12px;color:var(--gold)">📌 本题为${typeLabel(q.type)}，可多选${q.type==='indef'?'（也可能只有 1 个正确答案）':''}。</div>` : "";
 
   main.innerHTML = `
   <div class="view show">
@@ -4331,11 +4651,12 @@ function renderExam(){
     </div>
     <div class="exam-layout">
       <div class="q-card" id="qCard">
-        <div class="q-meta">${sub} · ${chTitle} · ${q.type==='single'?'单选题':'判断题'}${isMarked?' · <span style="color:var(--gold)">⚑ 已标记</span>':''}</div>
+        <div class="q-meta">${sub} · ${chTitle} · ${typeLabel(q.type)}${isMarked?' · <span style="color:var(--gold)">⚑ 已标记</span>':''}</div>
         <div class="q-stem">${s.idx+1}. ${q.stem}</div>
+        ${multiHint}
         <div id="opts">
           ${q.opts.map((o,i)=>`
-            <div class="q-opt ${picked===i?'picked':''}" id="opt${i}" onclick="examAnswer(${i})">
+            <div class="q-opt ${pickedSet.includes(i)?'picked':''}" id="opt${i}" onclick="examAnswer(${i})">
               <span class="key">${keys[i]}</span><span>${o}</span>
             </div>`).join("")}
         </div>
@@ -4350,7 +4671,8 @@ function renderExam(){
         <div class="ac-grid">
           ${s.list.map((item,i)=>{
             const ans = s.answers[item.id];
-            const cls = ans!=null ? (s.marked[item.id]?'ac-marked-ans':'ac-ans') : (s.marked[item.id]?'ac-marked':'');
+            const hasAns = ans!=null && (!Array.isArray(ans) || ans.length>0);
+            const cls = hasAns ? (s.marked[item.id]?'ac-marked-ans':'ac-ans') : (s.marked[item.id]?'ac-marked':'');
             return `<div class="ac-cell ${cls} ${i===s.idx?'ac-cur':''}" onclick="examJump(${i})">${i+1}</div>`;
           }).join("")}
         </div>
@@ -4371,14 +4693,31 @@ function renderExam(){
 function examAnswer(pick){
   const s = examSession;
   const q = s.list[s.idx];
-  s.answers[q.id] = pick;
-  /* 仅更新选中态与已答计数，不判分、不显示解析 */
-  for(let i=0;i<4;i++){
-    const el = document.getElementById("opt"+i);
-    if(el) el.classList.toggle("picked", i===pick);
+  const multi = isMultiType(q.type);
+  if(multi){
+    const cur = Array.isArray(s.answers[q.id]) ? s.answers[q.id].slice() : [];
+    const pos = cur.indexOf(pick);
+    if(pos >= 0) cur.splice(pos,1); else cur.push(pick);
+    s.answers[q.id] = cur;  // 空数组也算已暂存但不计入"已答"（答题卡按长度>0判断）
+    for(let i=0;i<q.opts.length;i++){
+      const el = document.getElementById("opt"+i);
+      if(el) el.classList.toggle("picked", cur.includes(i));
+    }
+  } else {
+    s.answers[q.id] = pick;
+    for(let i=0;i<q.opts.length;i++){
+      const el = document.getElementById("opt"+i);
+      if(el) el.classList.toggle("picked", i===pick);
+    }
   }
   const ac = document.querySelector(".exam-answered");
-  if(ac) ac.textContent = "已答 " + Object.keys(s.answers).length;
+  if(ac){
+    const n = Object.keys(s.answers).filter(k=>{
+      const v = s.answers[k];
+      return v!=null && (!Array.isArray(v) || v.length>0);
+    }).length;
+    ac.textContent = "已答 " + n;
+  }
 }
 
 function toggleMark(){
@@ -4421,11 +4760,11 @@ function submitExam(auto){
 
 function gradeExam(){
   const s = examSession;
-  const keys = ["A","B","C","D"];
+  const keys = ["A","B","C","D","E","F"];
   let right = 0;
   const review = s.list.map(q => {
     const pick = s.answers[q.id];
-    const ok = pick === q.ans;
+    const ok = ansEqual(pick, q.ans);
     if(ok) right++;
     /* 答错的收入错题本（沿用既有结构） */
     if(!ok){
@@ -4444,12 +4783,17 @@ function gradeExam(){
   const usedSec = EXAM_SECONDS - s.timeLeft;
   const usedStr = usedSec < 60 ? usedSec + " 秒" : Math.floor(usedSec/60) + " 分 " + (usedSec%60) + " 秒";
 
+  const fmtPick = (v) => {
+    if(v == null) return "未答";
+    if(Array.isArray(v)) return v.length===0 ? "未答" : v.slice().sort().map(i=>keys[i]).join("、");
+    return keys[v];
+  };
   const rows = review.map((r,i)=>`
     <tr>
       <td>${i+1}</td>
       <td class="stem-cell">${r.q.stem.length>26 ? r.q.stem.slice(0,26)+"…" : r.q.stem}</td>
-      <td>${r.pick!=null?keys[r.pick]:"未答"}</td>
-      <td>${keys[r.q.ans]}</td>
+      <td>${fmtPick(r.pick)}</td>
+      <td>${ansToStr(r.q)}</td>
       <td class="${r.ok?"ok":"no"}">${r.ok?"✓":"✗"}</td>
     </tr>`).join("");
 
@@ -4496,17 +4840,44 @@ function startQuiz(mode, chapterId){
   renderQuestion();
 }
 
+function typeLabel(t){
+  if(t==='single') return '单选题';
+  if(t==='judge')  return '判断题';
+  if(t==='multi')  return '多选题';
+  if(t==='indef')  return '不定项选择题';
+  return '题目';
+}
+function isMultiType(t){ return t==='multi' || t==='indef'; }
+/* 答案数组化：单选/判断返回 [idx]，多选/不定项返回原数组 */
+function ansArr(q){ return Array.isArray(q.ans) ? q.ans.slice().sort() : [q.ans]; }
+/* 答题比较：数组相等比较（先排序） */
+function ansEqual(a,b){
+  const x=Array.isArray(a)?a.slice().sort():(a==null?[]:[a]);
+  const y=Array.isArray(b)?b.slice().sort():(b==null?[]:[b]);
+  if(x.length!==y.length) return false;
+  return x.every((v,i)=>v===y[i]);
+}
+function ansToStr(q){
+  const keys=["A","B","C","D","E","F"];
+  return ansArr(q).map(i=>keys[i]).join("、");
+}
+
 function renderQuestion(){
   const { list, idx } = quizSession;
   const q = list[idx];
   const sub = subName(q.sub);
   const chTitle = DATA.flatMap(s=>s.chapters).find(c=>c.id===q.ch)?.title || "";
-  const keys = ["A","B","C","D"];
+  const keys = ["A","B","C","D","E","F"];
+  const multi = isMultiType(q.type);
   /* 题目渲染时打点：记录本题开始作答的时间戳，供 answer() 结算耗时 */
   quizSession.startAt = Date.now();
+  /* 多选题需要暂存用户勾选集合（数组） */
+  if(multi && !quizSession.pending) quizSession.pending = [];
+  if(!multi) quizSession.pending = null;
   /* 进入本轮第 1 题时，把题目卡片直接滚到视口顶部（而非只滚到页面顶端露出面包屑）；
      点「下一题」时保持当前滚动位置，让题目原地切换 */
   const scrollToCard = (idx === 0);
+  const multiHint = multi ? `<div style="margin:6px 0 12px;font-size:12px;color:var(--gold)">📌 本题为${typeLabel(q.type)}，至少选择 2 个选项${q.type==='indef'?'（也可能只有 1 个正确答案）':''}，选完后点击「提交本题」。</div>` : "";
   main.innerHTML = `
   <div class="view show">
     <div class="breadcrumb"><a onclick="${quizSession.mode==='sea'?'openSea()':'openPractice()'}">${quizSession.mode==='sea'?'题海':'练习中心'}</a> / ${quizSession.mode==='wrong'?'错题重做':(quizSession.mode==='chapter'?'本章重点难点练习':(quizSession.mode==='sea'?(quizSession.title||'题海练习'):'题库练习'))}</div>
@@ -4517,18 +4888,20 @@ function renderQuestion(){
       <span class="timer" id="timer">⏱ 0.0s</span>
     </div>
     <div class="q-card" id="qCard">
-      <div class="q-meta">${sub} · ${chTitle} · ${q.type==='single'?'单选题':'判断题'}</div>
+      <div class="q-meta">${sub} · ${chTitle} · ${typeLabel(q.type)}</div>
       <div class="q-stem">${idx+1}. ${q.stem}</div>
+      ${multiHint}
       <div id="opts">
         ${q.opts.map((o,i)=>`
-          <div class="q-opt" id="opt${i}" onclick="answer(${i})">
+          <div class="q-opt" id="opt${i}" onclick="${multi?`toggleMulti(${i})`:`answer(${i})`}">
             <span class="key">${keys[i]}</span><span>${o}</span>
           </div>`).join("")}
       </div>
+      ${multi?`<div style="text-align:center;margin-top:12px"><button class="mini-btn gold" style="padding:10px 28px;font-size:14px" onclick="submitMulti()">✅ 提交本题</button></div>`:""}
       <div class="q-explain" id="explain">
         <div class="tt">📖 解析</div>
         <p>${q.exp}</p>
-        <p style="margin-top:6px;font-family:var(--sans);font-size:12px">正确答案：<b style="color:var(--teal)">${keys[q.ans]}. ${q.opts[q.ans]}</b></p>
+        <p style="margin-top:6px;font-family:var(--sans);font-size:12px">正确答案：<b style="color:var(--teal)">${ansToStr(q)}. ${ansArr(q).map(i=>q.opts[i]).join("；")}</b></p>
       </div>
     </div>
   </div>`;
@@ -4541,6 +4914,21 @@ function renderQuestion(){
       if(card) card.scrollIntoView({block:"start", behavior:"instant"});
     });
   }
+}
+
+/* 多选题：切换某选项选中态 */
+function toggleMulti(i){
+  const arr = quizSession.pending || (quizSession.pending = []);
+  const pos = arr.indexOf(i);
+  if(pos >= 0) arr.splice(pos,1); else arr.push(i);
+  const el = document.getElementById("opt"+i);
+  if(el) el.classList.toggle("picked");
+}
+/* 多选题：正式提交 */
+function submitMulti(){
+  const pick = (quizSession.pending||[]).slice().sort();
+  if(pick.length === 0){ alert("请先选择至少一个选项"); return; }
+  gradeUserAnswer(pick);
 }
 
 /* 计时器：每秒刷新当前题目已用时间 */
@@ -4559,10 +4947,14 @@ function stopTimer(){
 }
 
 function answer(pick){
+  gradeUserAnswer(pick);
+}
+
+/* 统一判分：单选/判断 pick 为 number；多选/不定项 pick 为 number[] */
+function gradeUserAnswer(pick){
   const { list, idx } = quizSession;
   const q = list[idx];
-  const keys = ["A","B","C","D"];
-  const ok = pick === q.ans;
+  const ok = ansEqual(pick, q.ans);
 
   /* 结算本题耗时：从题目打点到提交的时间差（秒），停止计时器 */
   stopTimer();
@@ -4582,11 +4974,17 @@ function answer(pick){
   saveWrong();
 
   // 渲染对错
+  const correctSet = ansArr(q);
+  const pickSet = Array.isArray(pick) ? pick : [pick];
   for(let i=0;i<q.opts.length;i++){
     const el = document.getElementById("opt"+i);
+    if(!el) continue;
     el.classList.add("disabled");
-    if(i === q.ans) el.classList.add("correct");
-    if(i === pick && !ok) el.classList.add("wrong");
+    el.classList.remove("picked");
+    if(correctSet.includes(i)) el.classList.add("correct");
+    if(pickSet.includes(i) && !correctSet.includes(i)) el.classList.add("wrong");
+    // 单选错选的"错误高亮"（保持兼容旧行为）
+    if(!Array.isArray(pick) && i === pick && !correctSet.includes(i)) el.classList.add("wrong");
   }
   document.getElementById("explain").classList.add("show");
   if(ok) quizSession.rightCount++;
