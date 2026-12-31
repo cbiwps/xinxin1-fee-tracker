@@ -232,6 +232,121 @@
   }
   ::-webkit-scrollbar{width:8px}
   ::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+
+  /* ===== 练习模块通用 ===== */
+  .tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:30px}
+  .tool-card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:26px 24px;cursor:pointer;transition:all .22s;position:relative;overflow:hidden;
+  }
+  .tool-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--gold)}
+  .tool-card .icon{font-size:32px;margin-bottom:10px}
+  .tool-card h3{font-size:17px;letter-spacing:1px;margin-bottom:8px}
+  .tool-card p{font-family:var(--sans);font-size:12.5px;color:var(--ink-faint);line-height:1.7}
+  .tool-card .badge{
+    position:absolute;top:16px;right:16px;font-family:var(--sans);font-size:11px;font-weight:700;
+    background:var(--vermillion);color:#fff;padding:3px 10px;border-radius:99px;
+  }
+  /* ===== 题库题目卡 ===== */
+  .quiz-progress{
+    display:flex;align-items:center;gap:14px;margin-bottom:20px;
+    font-family:var(--sans);font-size:13px;color:var(--ink-soft);
+  }
+  .quiz-progress .bar{flex:1;height:6px;background:var(--paper-warm);border-radius:99px;overflow:hidden}
+  .quiz-progress .bar i{display:block;height:100%;background:var(--vermillion);transition:width .4s}
+  .q-card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:32px 38px;box-shadow:var(--shadow);margin-bottom:20px;
+  }
+  .q-meta{font-family:var(--sans);font-size:11.5px;letter-spacing:1px;color:var(--gold);font-weight:700;margin-bottom:10px}
+  .q-stem{font-size:16.5px;line-height:1.9;margin-bottom:20px;font-weight:600}
+  .q-opt{
+    display:flex;align-items:flex-start;gap:12px;padding:13px 16px;margin-bottom:10px;
+    border:1.5px solid var(--line);border-radius:10px;cursor:pointer;
+    font-size:14.5px;line-height:1.7;transition:all .15s;background:var(--paper);
+  }
+  .q-opt:hover{border-color:var(--gold);background:var(--paper-warm)}
+  .q-opt .key{
+    flex-shrink:0;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink-faint);
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--ink-soft);
+  }
+  .q-opt.correct{border-color:var(--teal);background:#e8efe9}
+  .q-opt.correct .key{background:var(--teal);border-color:var(--teal);color:#fff}
+  .q-opt.wrong{border-color:var(--vermillion);background:#f7e9e6}
+  .q-opt.wrong .key{background:var(--vermillion);border-color:var(--vermillion);color:#fff}
+  .q-opt.disabled{pointer-events:none;opacity:.85}
+  .q-explain{
+    display:none;margin-top:18px;padding:16px 20px;border-radius:10px;
+    background:#fbf3e0;border:1px solid #e6d5a8;border-left:4px solid var(--gold);
+    font-size:13.5px;line-height:1.9;
+  }
+  .q-explain.show{display:block;animation:fadeUp .3s ease}
+  .q-explain .tt{font-family:var(--sans);font-size:12px;font-weight:700;color:var(--gold);letter-spacing:2px;margin-bottom:6px}
+  .q-result{
+    text-align:center;padding:50px 30px;background:var(--card);
+    border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+  }
+  .q-result .score{font-size:56px;font-weight:900;color:var(--vermillion);line-height:1}
+  .q-result .score small{font-size:20px;color:var(--ink-faint)}
+  .q-result .verdict{font-size:18px;margin:14px 0 6px;letter-spacing:1px}
+  .q-result .sub{font-family:var(--sans);font-size:13px;color:var(--ink-faint);margin-bottom:26px}
+  /* ===== 错题本 ===== */
+  .wrong-item{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:20px 24px;margin-bottom:14px;
+  }
+  .wrong-item .q{font-size:14.5px;line-height:1.8;margin-bottom:10px}
+  .wrong-item .ans{font-family:var(--sans);font-size:12.5px;color:var(--teal);margin-bottom:4px}
+  .wrong-item .mine{font-family:var(--sans);font-size:12.5px;color:var(--vermillion);margin-bottom:8px}
+  .wrong-item .act{display:flex;gap:10px;margin-top:10px}
+  .mini-btn{
+    font-family:var(--sans);font-size:12px;padding:7px 14px;border-radius:8px;cursor:pointer;
+    border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);transition:all .15s;
+  }
+  .mini-btn:hover{background:var(--vermillion);color:#fff;border-color:var(--vermillion)}
+  .mini-btn.gold:hover{background:var(--gold);border-color:var(--gold)}
+  /* ===== 分录实战 ===== */
+  .je-scene{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:30px 36px;box-shadow:var(--shadow);margin-bottom:20px;
+  }
+  .je-scene .tag{
+    display:inline-block;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:1px;
+    background:var(--ink);color:var(--paper);padding:4px 12px;border-radius:6px;margin-bottom:12px;
+  }
+  .je-scene .scene{font-size:16px;line-height:1.9;margin-bottom:20px}
+  .je-row{
+    display:grid;grid-template-columns:1fr 130px 130px;gap:12px;align-items:center;margin-bottom:10px;
+  }
+  .je-row .no{font-family:var(--sans);font-size:12px;color:var(--ink-faint)}
+  .je-select{
+    padding:11px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);
+    font-family:var(--serif);font-size:14px;cursor:pointer;
+  }
+  .je-dir{display:flex;gap:8px}
+  .je-dir button{
+    flex:1;padding:10px 0;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;
+    background:var(--paper);font-family:var(--sans);font-size:13px;font-weight:700;color:var(--ink-soft);
+  }
+  .je-dir button.on-debit{background:var(--vermillion);border-color:var(--vermillion);color:#fff}
+  .je-dir button.on-credit{background:var(--teal);border-color:var(--teal);color:#fff}
+  .je-result{
+    margin-top:18px;padding:18px 22px;border-radius:10px;display:none;
+    font-size:14px;line-height:2;
+  }
+  .je-result.show{display:block;animation:fadeUp .3s ease}
+  .je-result.ok{background:#e8efe9;border-left:4px solid var(--teal)}
+  .je-result.no{background:#f7e9e6;border-left:4px solid var(--vermillion)}
+  .je-result .tt{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:2px;margin-bottom:8px}
+  .je-entry-table{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:13.5px;margin-top:6px}
+  .je-entry-table td{padding:5px 10px;border-bottom:1px dashed var(--line)}
+  .je-entry-table .dr{color:var(--vermillion);font-weight:700}
+  .je-entry-table .cr{color:var(--teal);font-weight:700;padding-left:2.5em}
+  @media(max-width:900px){
+    .tool-grid{grid-template-columns:1fr}
+    .q-card{padding:22px 18px}
+    .je-row{grid-template-columns:1fr;gap:8px}
+  }
 </style>
 </head>
 <body>
@@ -658,6 +773,7 @@ const main = document.getElementById("main");
 
 function renderSidebar(){
   let html = `<div class="chapter-item" onclick="goHome()"><span class="dot"></span>🏠 学习首页</div>`;
+  html += `<div class="chapter-item" onclick="openPractice()"><span class="dot" style="background:var(--vermillion);border-color:var(--vermillion)"></span>🎯 练习中心${Object.keys(wrongMap).length?`（错题${Object.keys(wrongMap).length}）`:""}</div>`;
   DATA.forEach(sub => {
     html += `<div class="subject-label">${sub.icon} ${sub.name}</div>`;
     sub.chapters.forEach((ch,i) => {
@@ -702,6 +818,22 @@ function goHome(){
       </div>
     </div>
     <div class="stats-row">${stats}</div>
+    <div class="section-title">练习与实战 <small>题库练习 · 错题本 · 会计分录实战</small></div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="startQuiz('bank')">
+        <div class="icon">📝</div><h3>题库练习</h3>
+        <p>共 ${QUIZ.length} 道精选题（单选+判断），随机抽 10 题一轮，即时判分与解析。</p>
+      </div>
+      <div class="tool-card" onclick="startQuiz('wrong')">
+        ${Object.keys(wrongMap).length?`<span class="badge">${Object.keys(wrongMap).length} 错题</span>`:'<span class="badge" style="background:var(--teal)">空</span>'}
+        <div class="icon">🔖</div><h3>错题本</h3>
+        <p>历史答错的题目自动归集于此，重做并答对后自动移除，直至清零。</p>
+      </div>
+      <div class="tool-card" onclick="openJournal()">
+        <div class="icon">🧾</div><h3>会计分录实战</h3>
+        <p>${JOURNAL.length} 个真实业务场景，选科目 + 定借贷方向，按记账规则判分。</p>
+      </div>
+    </div>
     <div class="section-title">选择科目开始学习 <small>初级会计资格考试须一年内同时通过两科</small></div>
     <div class="subject-grid">
       ${DATA.map(sub => `
@@ -799,6 +931,464 @@ function toggleDone(chId){
     const ch = sub.chapters.find(c => c.id === chId);
     if(ch){ openChapter(sub.id, chId); break; }
   }
+}
+
+/* ==================== 题库数据 ==================== */
+/* 每题稳定 id：q + 序号。type: single 单选 / judge 判断 */
+const QUIZ = [
+  // —— 实务 ——
+  {id:"q1", sub:"practice", ch:"p1", type:"single",
+   stem:"会计的基本职能是（　）。",
+   opts:["核算与监督","预测与决策","控制与考核","分析与评价"],
+   ans:0,
+   exp:"会计的两大基本职能是核算（反映）与监督（控制）。预测、决策、控制、考核、分析均属于拓展职能。"},
+  {id:"q2", sub:"practice", ch:"p1", type:"single",
+   stem:"下列各项中，属于会计基本假设的是（　）。",
+   opts:["可靠性","历史成本","持续经营","权责发生制"],
+   ans:2,
+   exp:"四大会计基本假设：会计主体、持续经营、会计分期、货币计量。可靠性是信息质量要求；历史成本是计量属性；权责发生制是会计基础。"},
+  {id:"q3", sub:"practice", ch:"p1", type:"judge",
+   stem:"法律主体必然是会计主体，会计主体也一定是法律主体。（　）",
+   opts:["正确","错误"],
+   ans:1,
+   exp:"法律主体一定是会计主体；但会计主体不一定是法律主体（如分公司、车间可作为会计主体但不是法律主体）。"},
+  {id:"q4", sub:"practice", ch:"p2", type:"single",
+   stem:"资产类账户的期末余额一般在（　）。",
+   opts:["借方","贷方","借方或贷方","无余额"],
+   ans:0,
+   exp:"资产、成本、费用类账户借方记增加、贷方记减少，余额一般在借方。负债、所有者权益、收入类相反，余额在贷方。"},
+  {id:"q5", sub:"practice", ch:"p2", type:"single",
+   stem:"「有借必有贷，借贷必相等」属于（　）的记账规则。",
+   opts:["收付记账法","增减记账法","借贷记账法","单式记账法"],
+   ans:2,
+   exp:"借贷记账法的记账规则就是「有借必有贷，借贷必相等」。"},
+  {id:"q6", sub:"practice", ch:"p2", type:"judge",
+   stem:"试算平衡了，说明账户记录完全正确。（　）",
+   opts:["正确","错误"],
+   ans:1,
+   exp:"漏记、重记、借贷方向颠倒、记错无关账户、金额相互抵消等错误都不影响试算平衡。"},
+  {id:"q7", sub:"practice", ch:"p3", type:"single",
+   stem:"无法查明原因的现金溢余，经批准后应计入（　）。",
+   opts:["管理费用","营业外收入","冲减管理费用","其他应付款"],
+   ans:1,
+   exp:"现金溢余无法查明原因的计入「营业外收入」；现金短缺无法查明原因的计入「管理费用」。"},
+  {id:"q8", sub:"practice", ch:"p3", type:"single",
+   stem:"企业计提坏账准备时，应借记的科目是（　）。",
+   opts:["坏账准备","信用减值损失","资产减值损失","管理费用"],
+   ans:1,
+   exp:"计提坏账：借「信用减值损失」，贷「坏账准备」。注意与存货、固定资产减值走「资产减值损失」区分。"},
+  {id:"q9", sub:"practice", ch:"p4", type:"single",
+   stem:"存货采用先进先出法计价，在物价持续上涨时，会使（　）。",
+   opts:["期末存货接近市价，当期利润高估","期末存货偏低，当期利润低估","发出成本接近市价","当期利润不受影响"],
+   ans:0,
+   exp:"物价上涨时，先购入的低成本先发出，发出成本偏低、期末存货（高成本）接近市价，从而高估当期利润与期末存货。"},
+  {id:"q10", sub:"practice", ch:"p4", type:"single",
+   stem:"某企业材料成本差异率为超支2%，本月发出材料计划成本为100万元，则发出材料应（　）。",
+   opts:["负担超支差异2万元","负担节约差异2万元","不负担差异","负担超支差异0.2万元"],
+   ans:0,
+   exp:"发出材料应负担差异 = 计划成本100万 × 差异率2% = 2万元（超支）。"},
+  {id:"q11", sub:"practice", ch:"p5", type:"single",
+   stem:"固定资产当月增加的，其折旧开始时间为（　）。",
+   opts:["当月","下月","当年初","当季"],
+   ans:1,
+   exp:"当月增加当月不提，从下月起计提；当月减少当月照提，从下月起停提。口诀：「增下月提，减下月停」。"},
+  {id:"q12", sub:"practice", ch:"p5", type:"single",
+   stem:"企业出售一台闲置设备，其清理净损益应计入（　）。",
+   opts:["营业外收入","资产处置损益","其他业务收入","投资收益"],
+   ans:1,
+   exp:"正常出售、转让固定资产的净损益走「资产处置损益」；报废毁损、自然灾害的净损益才走「营业外收支」。"},
+  {id:"q13", sub:"practice", ch:"p6", type:"single",
+   stem:"企业为职工垫付的房租，从应付工资中代扣时，应贷记（　）。",
+   opts:["应付职工薪酬","其他应收款","其他应付款","银行存款"],
+   ans:1,
+   exp:"垫付时借「其他应收款」，代扣时借「应付职工薪酬」，贷「其他应收款」，将代垫款结转收回。"},
+  {id:"q14", sub:"practice", ch:"p7", type:"single",
+   stem:"股份有限公司溢价发行股票，发行手续费应（　）。",
+   opts:["计入财务费用","冲减资本公积—股本溢价","计入管理费用","计入长期待摊费用"],
+   ans:1,
+   exp:"发行股票的佣金、手续费等交易费用，从溢价收入中抵扣，冲减「资本公积—股本溢价」；无溢价的计入当期损益。"},
+  {id:"q15", sub:"practice", ch:"p8", type:"single",
+   stem:"下列各项中，应计入销售费用的是（　）。",
+   opts:["企业行政管理部门设备折旧","专设销售机构经费","车间管理人员工资","筹建期间开办费"],
+   ans:1,
+   exp:"专设销售机构的人员薪酬、经费、商品维修费计入销售费用。行政管理部门折旧、开办费计入管理费用；车间管理人员工资计入制造费用。"},
+  {id:"q16", sub:"practice", ch:"p8", type:"single",
+   stem:"企业支付的银行承兑汇票手续费，应计入（　）。",
+   opts:["管理费用","财务费用","销售费用","营业外支出"],
+   ans:1,
+   exp:"办理银行承兑汇票的手续费、利息支出、汇兑损益、现金折扣均计入「财务费用」。"},
+  {id:"q17", sub:"practice", ch:"p9", type:"single",
+   stem:"某产品需经两道工序，原材料在每道工序开始时一次投入。分配材料费用时，在产品（　）。",
+   opts:["按完工程度折算约当产量","按实际数量直接分配","不计价","按50%折算"],
+   ans:1,
+   exp:"原材料在生产开始时一次投入的，材料费用按完工产品和在产品的实际数量比例分配，不折算约当产量；若是陆续投入才需按完工程度折算。"},
+  // —— 经济法 ——
+  {id:"q18", sub:"law", ch:"l1", type:"single",
+   stem:"下列各项中，属于法律事件的是（　）。",
+   opts:["订立合同","签发汇票","台风灾害","立遗嘱"],
+   ans:2,
+   exp:"法律事件不以当事人意志为转移（自然灾害、生老病死、时间流逝）。订立合同、签发汇票、立遗嘱均以人的意志为转移，属法律行为。"},
+  {id:"q19", sub:"law", ch:"l1", type:"single",
+   stem:"仲裁实行的是（　）。",
+   opts:["两审终审制","一裁终局制","一审一裁制","或裁或审制"],
+   ans:1,
+   exp:"仲裁实行一裁终局制度；裁决作出后，当事人就同一纠纷再申请仲裁或起诉的，仲裁委员会或法院不予受理。"},
+  {id:"q20", sub:"law", ch:"l2", type:"single",
+   stem:"企业的原始凭证、记账凭证保管期限为（　）。",
+   opts:["10年","30年","永久","5年"],
+   ans:1,
+   exp:"2016年《会计档案管理办法》：原始凭证、记账凭证、明细账、日记账保管30年；年度财务报告永久；银行对账单、纳税申报表10年。"},
+  {id:"q21", sub:"law", ch:"l3", type:"single",
+   stem:"支票的提示付款期限为自出票日起（　）。",
+   opts:["10日","1个月","2个月","6个月"],
+   ans:0,
+   exp:"支票10日；银行汇票1个月；银行本票2个月；商业汇票到期日起10日。"},
+  {id:"q22", sub:"law", ch:"l4", type:"single",
+   stem:"下列服务中，适用6%增值税税率的是（　）。",
+   opts:["交通运输服务","建筑服务","增值电信服务","不动产租赁服务"],
+   ans:2,
+   exp:"交通运输、建筑、不动产租赁、基础电信适用9%；增值电信、现代服务（租赁除外）、金融、生活服务适用6%。"},
+  {id:"q23", sub:"law", ch:"l4", type:"single",
+   stem:"某小规模纳税人销售货物取得含税价款10.3万元，适用3%征收率，其不含税销售额为（　）。",
+   opts:["10.3万元","10万元","10.609万元","9.994万元"],
+   ans:1,
+   exp:"不含税销售额 = 含税销售额 ÷（1＋征收率）= 10.3 ÷ 1.03 = 10万元。销项税额 = 10 × 3% = 0.3万元。"},
+  {id:"q24", sub:"law", ch:"l5", type:"single",
+   stem:"企业发生的职工福利费支出，不超过工资薪金总额（　）的部分准予扣除。",
+   opts:["2%","8%","14%","15%"],
+   ans:2,
+   exp:"福利费14%；工会经费2%；职工教育经费8%；广宣费15%；业务招待费按发生额60%与销售收入5‰孰低。"},
+  {id:"q25", sub:"law", ch:"l5", type:"single",
+   stem:"居民个人综合所得的基本减除费用为每年（　）。",
+   opts:["42000元","60000元","96000元","120000元"],
+   ans:1,
+   exp:"综合所得每年减除费用6万元（每月5000元），另扣三险一金、专项附加扣除等。"},
+  {id:"q26", sub:"law", ch:"l5", type:"judge",
+   stem:"个人出租住房，房产税减按4%的税率征收。（　）",
+   opts:["正确","错误"],
+   ans:0,
+   exp:"个人出租住房不区分用途，房产税减按4%；对企事业单位按市场价格出租住房用于居住的，暂减按4%。"},
+  {id:"q27", sub:"law", ch:"l7", type:"single",
+   stem:"纳税人未按规定期限缴纳税款，税务机关除责令限期缴纳外，从滞纳税款之日起按日加收滞纳金的比例为（　）。",
+   opts:["万分之五","万分之三","千分之五","百分之五"],
+   ans:0,
+   exp:"滞纳金按日加收滞纳税款的万分之五（0.05%/日）。"},
+  {id:"q28", sub:"law", ch:"l8", type:"single",
+   stem:"劳动合同期限1年以上不满3年的，试用期不得超过（　）。",
+   opts:["1个月","2个月","3个月","6个月"],
+   ans:1,
+   exp:"3个月以上不满1年→不超过1个月；1年以上不满3年→不超过2个月；3年以上及无固定期限→不超过6个月。"},
+  {id:"q29", sub:"law", ch:"l8", type:"single",
+   stem:"下列社会保险中，完全由用人单位缴纳、职工个人不缴纳的是（　）。",
+   opts:["基本养老保险","基本医疗保险","工伤保险","失业保险"],
+   ans:2,
+   exp:"工伤保险和生育保险（已并入医保）由单位缴纳，职工个人不缴；养老、医疗、失业由单位与职工共同缴纳。"},
+  {id:"q30", sub:"law", ch:"l8", type:"judge",
+   stem:"在上下班途中，受到交通事故伤害的，一律认定为工伤。（　）",
+   opts:["正确","错误"],
+   ans:1,
+   exp:"上下班途中受到「非本人主要责任」的交通事故伤害才认定工伤；本人主要责任或全责的不算。"},
+];
+
+/* ==================== 分录实战数据 ==================== */
+/* entries: 两行分录，每行 [科目, 方向dr/cr, 是否可用该科目]
+   opts: 可选科目下拉列表 */
+const JOURNAL = [
+  {id:"j1", scene:"企业从银行提取现金2,000元备用。", opts:["库存现金","银行存款","管理费用","其他应收款"],
+   ans:[["库存现金","dr"],["银行存款","cr"]],
+   exp:"资产内部一增一减：现金增加记借方，银行存款减少记贷方。"},
+  {id:"j2", scene:"企业购入原材料一批，价款10,000元，增值税进项税额1,300元，款项以银行存款支付，材料已入库。",
+   opts:["原材料","银行存款","应交税费—应交增值税（进项税额）","应付账款","在途物资"],
+   ans:[["原材料","dr"],["应交税费—应交增值税（进项税额）","dr"],["银行存款","cr"]],
+   exp:"料、税均为资产/可抵扣项增加记借方；银行存款减少记贷方。注意已入库用「原材料」，未入库才用「在途物资」。"},
+  {id:"j3", scene:"企业销售产品一批，价款50,000元，增值税销项税额6,500元，款项已收存银行。",
+   opts:["银行存款","主营业务收入","应交税费—应交增值税（销项税额）","应收账款","其他业务收入"],
+   ans:[["银行存款","dr"],["主营业务收入","cr"],["应交税费—应交增值税（销项税额）","cr"]],
+   exp:"收款增加记借方；收入与销项税（负债增加）记贷方。"},
+  {id:"j4", scene:"企业计提本月应付职工工资，其中生产工人工资30,000元，车间管理人员工资8,000元，行政管理人员工资12,000元。",
+   opts:["生产成本","制造费用","管理费用","应付职工薪酬","销售费用"],
+   ans:[["生产成本","dr"],["制造费用","dr"],["管理费用","dr"],["应付职工薪酬","cr"]],
+   exp:"谁受益谁承担：生产工人进生产成本，车间间接进制造费用，行政进管理费用；应付职工薪酬（负债）增加记贷方。"},
+  {id:"j5", scene:"企业以银行存款偿还前欠某供应商货款20,000元。",
+   opts:["应付账款","银行存款","应收账款","预付账款","短期借款"],
+   ans:[["应付账款","dr"],["银行存款","cr"]],
+   exp:"偿还欠款：应付账款（负债）减少记借方；银行存款减少记贷方。"},
+  {id:"j6", scene:"企业销售不需用的原材料一批，价款3,000元，款项收到存入银行（不考虑增值税）。",
+   opts:["银行存款","其他业务收入","主营业务收入","原材料","营业外收入"],
+   ans:[["银行存款","dr"],["其他业务收入","cr"]],
+   exp:"出售原材料属企业兼营业务，收入走「其他业务收入」，不是「主营业务收入」。"},
+  {id:"j7", scene:"企业计提本月固定资产折旧，其中车间用设备折旧15,000元，行政管理部门用设备折旧6,000元。",
+   opts:["制造费用","管理费用","累计折旧","生产成本","销售费用"],
+   ans:[["制造费用","dr"],["管理费用","dr"],["累计折旧","cr"]],
+   exp:"折旧按使用部门归集：车间进制造费用，行政进管理费用；「累计折旧」是资产备抵科目，增加记贷方。"},
+  {id:"j8", scene:"企业结转本月已销售产品的生产成本40,000元。",
+   opts:["主营业务成本","库存商品","生产成本","其他业务成本","制造费用"],
+   ans:[["主营业务成本","dr"],["库存商品","cr"]],
+   exp:"确认收入同期结转成本：主营业务成本增加（费用）记借方；库存商品（资产）减少记贷方。"},
+];
+
+/* ==================== 错题本 & 答题状态存储 ==================== */
+const WRONG_KEY = "acct_wrong_v1";
+const HIST_KEY  = "acct_hist_v1";
+/* wrongMap: { [qid]: {pick:idx, time:ms} }  —— 答错才收录；答对且已在错题本里则移除 */
+let wrongMap = JSON.parse(localStorage.getItem(WRONG_KEY) || "{}");
+function saveWrong(){ localStorage.setItem(WRONG_KEY, JSON.stringify(wrongMap)); }
+/* hist: { total, right } */
+let histStat = JSON.parse(localStorage.getItem(HIST_KEY) || '{"total":0,"right":0}');
+function saveHist(){ localStorage.setItem(HIST_KEY, JSON.stringify(histStat)); }
+
+/* 当前练习会话 */
+let quizSession = null; // { list:[q...], idx, rightCount, mode:'bank'|'wrong' }
+
+function getQ(id){ return QUIZ.find(q => q.id === id); }
+function subName(id){ return DATA.find(s=>s.id===id)?.name || id; }
+
+/* ==================== 练习中心首页 ==================== */
+function openPractice(){
+  currentChapterId = null;
+  renderSidebar(); renderHeader();
+  const wrongCount = Object.keys(wrongMap).length;
+  const acc = histStat.total ? Math.round(histStat.right/histStat.total*100) : 0;
+  main.innerHTML = `
+  <div class="view show">
+    <div class="breadcrumb"><a onclick="goHome()">首页</a> / 练习中心</div>
+    <div class="section-title">练习中心 <small>学完即练，错题自动归集</small></div>
+    <div class="stats-row" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      <div class="stat-card"><div class="num">${QUIZ.length}</div><div class="lbl">题库总量（单选+判断）</div></div>
+      <div class="stat-card"><div class="num">${wrongCount}</div><div class="lbl">错题本待攻克</div></div>
+      <div class="stat-card"><div class="num">${acc}%</div><div class="lbl">历史正确率（${histStat.right}/${histStat.total}）</div></div>
+    </div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="startQuiz('bank')">
+        ${wrongCount?'<span class="badge">'+wrongCount+' 错题</span>':''}
+        <div class="icon">📝</div>
+        <h3>题库练习</h3>
+        <p>随机抽题，即时判分并显示解析。答错自动收入错题本，答对若曾在错题本中则自动移除。</p>
+      </div>
+      <div class="tool-card" onclick="startQuiz('wrong')">
+        ${wrongCount?'<span class="badge">'+wrongCount+' 题</span>':'<span class="badge" style="background:var(--teal)">空</span>'}
+        <div class="icon">🔖</div>
+        <h3>错题本</h3>
+        <p>集中重做历史错题，逐一攻克。可查看你的错误选项与正确解析，掌握后自动从错题本移除。</p>
+      </div>
+      <div class="tool-card" onclick="openJournal()">
+        <div class="icon">🧾</div>
+        <h3>会计分录实战</h3>
+        <p>给出业务场景，从下拉框选择会计科目并指定借贷方向，系统按「有借必有贷、借贷必相等」判分。</p>
+      </div>
+    </div>
+    <div class="callout">
+      <div class="tt">使用提示</div>
+      <p>题库与分录均为单文件离线数据，答题进度、错题、正确率都保存在本机浏览器，下次打开自动续上。建议「读一章 → 练对应题 → 攻对应分录」的闭环节奏。</p>
+    </div>
+  </div>`;
+  window.scrollTo({top:0});
+}
+
+/* ==================== 答题引擎 ==================== */
+function startQuiz(mode){
+  let list;
+  if(mode === 'wrong'){
+    const ids = Object.keys(wrongMap);
+    if(ids.length === 0){ alert("错题本是空的，先去题库练习吧！"); return; }
+    list = ids.map(getQ);
+  } else {
+    list = [...QUIZ].sort(() => Math.random() - 0.5).slice(0, 10);
+  }
+  quizSession = { list, idx:0, rightCount:0, mode };
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const { list, idx } = quizSession;
+  const q = list[idx];
+  const sub = subName(q.sub);
+  const chTitle = DATA.flatMap(s=>s.chapters).find(c=>c.id===q.ch)?.title || "";
+  const keys = ["A","B","C","D"];
+  main.innerHTML = `
+  <div class="view show">
+    <div class="breadcrumb"><a onclick="openPractice()">练习中心</a> / ${quizSession.mode==='wrong'?'错题重做':'题库练习'}</div>
+    <div class="quiz-progress">
+      <span>第 ${idx+1} / ${list.length} 题</span>
+      <div class="bar"><i style="width:${(idx)/list.length*100}%"></i></div>
+      <span>已答对 ${quizSession.rightCount}</span>
+    </div>
+    <div class="q-card">
+      <div class="q-meta">${sub} · ${chTitle} · ${q.type==='single'?'单选题':'判断题'}</div>
+      <div class="q-stem">${idx+1}. ${q.stem}</div>
+      <div id="opts">
+        ${q.opts.map((o,i)=>`
+          <div class="q-opt" id="opt${i}" onclick="answer(${i})">
+            <span class="key">${keys[i]}</span><span>${o}</span>
+          </div>`).join("")}
+      </div>
+      <div class="q-explain" id="explain">
+        <div class="tt">📖 解析</div>
+        <p>${q.exp}</p>
+        <p style="margin-top:6px;font-family:var(--sans);font-size:12px">正确答案：<b style="color:var(--teal)">${keys[q.ans]}. ${q.opts[q.ans]}</b></p>
+      </div>
+    </div>
+  </div>`;
+  window.scrollTo({top:0});
+}
+
+function answer(pick){
+  const { list, idx } = quizSession;
+  const q = list[idx];
+  const keys = ["A","B","C","D"];
+  const ok = pick === q.ans;
+
+  // 记录历史统计
+  histStat.total++; histStat.right += ok?1:0; saveHist();
+
+  // 更新错题本：对则移除，错则收录
+  if(ok){ delete wrongMap[q.id]; }
+  else { wrongMap[q.id] = { pick, time:Date.now() }; }
+  saveWrong();
+
+  // 渲染对错
+  for(let i=0;i<q.opts.length;i++){
+    const el = document.getElementById("opt"+i);
+    el.classList.add("disabled");
+    if(i === q.ans) el.classList.add("correct");
+    if(i === pick && !ok) el.classList.add("wrong");
+  }
+  document.getElementById("explain").classList.add("show");
+  if(ok) quizSession.rightCount++;
+
+  // 下一题按钮
+  const isLast = idx === list.length-1;
+  const nav = document.createElement("div");
+  nav.style.cssText = "text-align:center;margin-top:8px";
+  nav.innerHTML = `<button class="mini-btn gold" style="padding:12px 34px;font-size:14px" onclick="${isLast?'showResult()':'nextQuestion()'}">
+    ${isLast?'查看本轮成绩 →':'下一题 →'}</button>`;
+  document.querySelector(".q-card").appendChild(nav);
+}
+
+function nextQuestion(){
+  quizSession.idx++;
+  renderQuestion();
+}
+
+function showResult(){
+  const { list, rightCount, mode } = quizSession;
+  const pct = Math.round(rightCount/list.length*100);
+  let verdict, color;
+  if(pct >= 90){ verdict = "🎉 优秀！知识点已牢固掌握"; color = "var(--teal)"; }
+  else if(pct >= 60){ verdict = "💪 及格，继续巩固薄弱环节"; color = "var(--gold)"; }
+  else { verdict = "📖 建议回到对应章节精读后再来"; color = "var(--vermillion)"; }
+  const left = Object.keys(wrongMap).length;
+  main.innerHTML = `
+  <div class="view show">
+    <div class="breadcrumb"><a onclick="openPractice()">练习中心</a> / 本轮成绩</div>
+    <div class="q-result">
+      <div class="score">${pct}<small>分</small></div>
+      <div class="verdict" style="color:${color}">${verdict}</div>
+      <div class="sub">本轮 ${list.length} 题，答对 ${rightCount} 题 · 当前错题本剩余 ${left} 题</div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="mini-btn gold" style="padding:12px 26px;font-size:14px" onclick="startQuiz('${mode}')">再练一轮</button>
+        <button class="mini-btn" style="padding:12px 26px;font-size:14px" onclick="startQuiz('wrong')">攻克错题本（${left}）</button>
+        <button class="mini-btn" style="padding:12px 26px;font-size:14px" onclick="openPractice()">返回练习中心</button>
+      </div>
+    </div>
+  </div>`;
+  window.scrollTo({top:0});
+}
+
+/* ==================== 分录实战 ==================== */
+let jeIdx = 0;
+let jeRight = 0;
+function openJournal(){
+  currentChapterId = null; jeIdx = 0; jeRight = 0;
+  renderSidebar(); renderHeader();
+  renderJournal();
+}
+function renderJournal(){
+  const j = JOURNAL[jeIdx];
+  const rows = j.ans.map((_,i)=>i).map(i=>`
+    <div class="je-row">
+      <select class="je-select" id="jeSub${i}">
+        <option value="">— 选择会计科目 —</option>
+        ${j.opts.map(o=>`<option value="${o}">${o}</option>`).join("")}
+      </select>
+      <div class="je-dir">
+        <button id="jeDir${i}dr" onclick="setDir(${i},'dr')">借</button>
+        <button id="jeDir${i}cr" onclick="setDir(${i},'cr')">贷</button>
+      </div>
+      <span class="no">分录 ${i+1}</span>
+    </div>`).join("");
+  main.innerHTML = `
+  <div class="view show">
+    <div class="breadcrumb"><a onclick="openPractice()">练习中心</a> / 会计分录实战</div>
+    <div class="quiz-progress">
+      <span>第 ${jeIdx+1} / ${JOURNAL.length} 题</span>
+      <div class="bar"><i style="width:${jeIdx/JOURNAL.length*100}%"></i></div>
+      <span>已对 ${jeRight}</span>
+    </div>
+    <div class="je-scene">
+      <span class="tag">业务场景</span>
+      <div class="scene">${j.scene}</div>
+      ${rows}
+      <div style="margin-top:16px">
+        <button class="mini-btn gold" style="padding:11px 30px;font-size:14px" onclick="checkJournal()">提交分录</button>
+      </div>
+      <div class="je-result" id="jeResult"></div>
+    </div>
+  </div>`;
+  window.scrollTo({top:0});
+}
+const jeDirState = {};
+function setDir(i, dir){
+  jeDirState[i] = dir;
+  document.getElementById("jeDir"+i+"dr").className = dir==='dr' ? "on-debit" : "";
+  document.getElementById("jeDir"+i+"cr").className = dir==='cr' ? "on-credit" : "";
+}
+function checkJournal(){
+  const j = JOURNAL[jeIdx];
+  let userEntries = [];
+  let missingDir = false;
+  for(let i=0;i<j.ans.length;i++){
+    const sub = document.getElementById("jeSub"+i).value;
+    const dir = jeDirState[i];
+    if(!dir) missingDir = true;
+    userEntries.push([sub, dir]);
+  }
+  const box = document.getElementById("jeResult");
+  // 判分：每行科目与方向都需匹配（顺序无关）
+  const norm = a => a.map(x=>x.join("|")).sort().join(";");
+  const ok = !missingDir && norm(userEntries) === norm(j.ans);
+
+  let html = "";
+  if(ok){ jeRight++; html = `<div class="tt" style="color:var(--teal)">✓ 正确！</div>`; }
+  else { html = `<div class="tt" style="color:var(--vermillion)">✗ 还需打磨，参考正确分录：</div>`; }
+  html += `<table class="je-entry-table">
+    ${j.ans.map(([s,d])=>`<tr><td class="${d==='dr'?'dr':'cr'}">${d==='dr'?'借':'　　　贷'}：${s}</td></tr>`).join("")}
+  </table>
+  <p style="margin-top:10px;font-size:13px;color:var(--ink-soft)">💡 ${j.exp}</p>
+  <div style="margin-top:12px">
+    <button class="mini-btn gold" style="padding:10px 26px" onclick="${jeIdx===JOURNAL.length-1?'finishJournal()':'nextJournal()'}">
+    ${jeIdx===JOURNAL.length-1?'查看成绩 →':'下一题 →'}</button>
+  </div>`;
+  box.className = "je-result show " + (ok?"ok":"no");
+  box.innerHTML = html;
+}
+function nextJournal(){ jeIdx++; for(const k in jeDirState) delete jeDirState[k]; renderJournal(); }
+function finishJournal(){
+  const pct = Math.round(jeRight/JOURNAL.length*100);
+  main.innerHTML = `
+  <div class="view show">
+    <div class="breadcrumb"><a onclick="openPractice()">练习中心</a> / 分录实战成绩</div>
+    <div class="q-result">
+      <div class="score">${pct}<small>分</small></div>
+      <div class="verdict">分录实战完成：${jeRight} / ${JOURNAL.length} 正确</div>
+      <div class="sub">记住口诀「资成费借增贷减，负所收贷增借减」，再复杂的业务也能拆成两笔</div>
+      <div style="display:flex;gap:12px;justify-content:center">
+        <button class="mini-btn gold" style="padding:12px 26px;font-size:14px" onclick="openJournal()">再练一轮</button>
+        <button class="mini-btn" style="padding:12px 26px;font-size:14px" onclick="openPractice()">返回练习中心</button>
+      </div>
+    </div>
+  </div>`;
+  window.scrollTo({top:0});
 }
 
 /* ==================== 启动 ==================== */
