@@ -230,6 +230,9 @@
     .article{padding:26px 22px}
     header{padding:0 14px}
     .brand-sub{display:none}
+    .sea-breakdown{grid-template-columns:1fr}
+    .weak-row{flex-direction:column;align-items:flex-start}
+    .weak-bar{width:100%}
   }
   ::-webkit-scrollbar{width:8px}
   ::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
@@ -259,6 +262,24 @@
   .sea-ch-row:hover{border-color:var(--gold);background:#faf6ec}
   .sea-ch-row.done{border-color:var(--teal);background:#f0f7f4}
   .sea-ch-cnt{color:var(--ink-faint);font-size:12px;font-weight:600}
+  /* ===== 分类错题集：三列布局 ===== */
+  .sea-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:30px}
+  .sea-break-col{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .sea-break-h{font-family:var(--sans);font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:10px;letter-spacing:1px}
+  .sea-break-col .sea-ch-row{font-size:12.5px;padding:9px 12px;margin-bottom:5px}
+  /* ===== 智能弱项推荐 ===== */
+  .weak-list{display:flex;flex-direction:column;gap:12px;margin-bottom:30px}
+  .weak-row{
+    display:flex;align-items:center;gap:16px;padding:14px 18px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    cursor:pointer;transition:all .18s;
+  }
+  .weak-row:hover{border-color:var(--gold);background:#faf6ec}
+  .weak-info{flex:1}
+  .weak-title{font-size:14px;font-weight:700;margin-bottom:3px}
+  .weak-meta{font-family:var(--sans);font-size:12px;color:var(--ink-faint)}
+  .weak-bar{width:120px;height:8px;background:var(--paper-warm);border-radius:99px;overflow:hidden}
+  .weak-bar i{display:block;height:100%;border-radius:99px}
   /* ===== 题库题目卡 ===== */
   .quiz-progress{
     display:flex;align-items:center;gap:14px;margin-bottom:20px;
@@ -2782,6 +2803,12 @@ function openSea(){
     <div class="section-title">📖 章节专项练习 <small>按 18 章逐章突破</small></div>
     <div class="sea-ch-list">${chRows}</div>
 
+    <div class="section-title">🔖 分类错题集 <small>按章节 / 年份 / 类型精准攻错</small></div>
+    ${renderWrongBreakdown()}
+
+    <div class="section-title">💡 智能弱项推荐 <small>根据你的答题正确率自动建议</small></div>
+    ${renderWeakSuggest()}
+
     <div class="callout">
       <div class="tt">📌 真题说明</div>
       <p>本题海基于初级会计职称近 5 年（2021-2025）真题精选改编。其中 <b>2024、2025 年题目</b>已按最新考纲与税收政策更新（如增值税率 13%、小微企业所得税优惠等），可放心作答；2021-2023 年题目保留原貌，部分旧政策题目已标注「已按最新政策更新」。</p>
@@ -2798,6 +2825,101 @@ function startSeaQuiz(list, title){
   if(!list || list.length === 0){ alert("该分类下暂无题目"); return; }
   quizSession = { list, idx:0, rightCount:0, mode:'sea', chapterId:null, times:[], title };
   renderQuestion();
+}
+
+/* 分类错题集：按章节 / 年份 / 类型拆分错题 */
+function renderWrongBreakdown(){
+  const wrongIds = Object.keys(wrongMap);
+  if(wrongIds.length === 0){
+    return `<div class="callout" style="margin-bottom:24px">
+      <p>🎉 错题本是空的！继续保持，答题时注意即时复盘即可。</p>
+    </div>`;
+  }
+  /* 按章节分组 */
+  const byCh = {};
+  const byYear = {};
+  const byType = {};
+  wrongIds.forEach(id => {
+    const q = getQ(id);
+    if(!q) return;
+    if(!byCh[q.ch]) byCh[q.ch] = [];
+    byCh[q.ch].push(q);
+    const yr = getQYear(q.id);
+    if(!byYear[yr]) byYear[yr] = [];
+    byYear[yr].push(q);
+    if(!byType[q.type]) byType[q.type] = [];
+    byType[q.type].push(q);
+  });
+  /* 章节错题行 */
+  const chItems = Object.keys(byCh).map(chId => {
+    const ch = allChapters.find(c => c.id === chId);
+    const list = byCh[chId];
+    const title = ch ? ch.title : chId;
+    return `<div class="sea-ch-row" onclick="startSeaQuiz(${JSON.stringify(list.map(q=>q.id))}.map(getQ), '错题·${title}')">
+      <span>📖 ${title}</span>
+      <span class="sea-ch-cnt">${list.length} 错题</span>
+    </div>`;
+  }).join("");
+  /* 年份错题行 */
+  const yrItems = Object.keys(byYear).sort().map(yr => {
+    const list = byYear[yr];
+    return `<div class="sea-ch-row" onclick="startSeaQuiz(${JSON.stringify(list.map(q=>q.id))}.map(getQ), '错题·${yr}年真题')">
+      <span>📅 ${yr} 年真题</span>
+      <span class="sea-ch-cnt">${list.length} 错题</span>
+    </div>`;
+  }).join("");
+  /* 类型错题行 */
+  const typeLabel = {single:'单选题', judge:'判断题'};
+  const tpItems = Object.keys(byType).map(tp => {
+    const list = byType[tp];
+    return `<div class="sea-ch-row" onclick="startSeaQuiz(${JSON.stringify(list.map(q=>q.id))}.map(getQ), '错题·${typeLabel[tp]||tp}')">
+      <span>${tp==='single'?'⭕':'✓'} ${typeLabel[tp]||tp}</span>
+      <span class="sea-ch-cnt">${list.length} 错题</span>
+    </div>`;
+  }).join("");
+
+  return `<div class="sea-breakdown">
+    <div class="sea-break-col">
+      <div class="sea-break-h">按章节</div>${chItems}
+    </div>
+    <div class="sea-break-col">
+      <div class="sea-break-h">按年份</div>${yrItems}
+    </div>
+    <div class="sea-break-col">
+      <div class="sea-break-h">按类型</div>${tpItems}
+    </div>
+  </div>`;
+}
+
+/* 智能弱项推荐：基于各章正确率自动建议 */
+function renderWeakSuggest(){
+  const rows = allChapters.map(ch => {
+    const s = chStat[ch.id];
+    if(!s || s.total === 0) return null;
+    const acc = s.right / s.total;
+    return { ch, acc, total: s.total, right: s.right };
+  }).filter(Boolean);
+  if(rows.length === 0){
+    return `<div class="callout" style="margin-bottom:24px">
+      <p>还没有答题记录。先去「章节专项练习」或「题库练习」做几轮，系统会自动识别你的薄弱章节。</p>
+    </div>`;
+  }
+  /* 按正确率升序，取最弱的 3 章 */
+  rows.sort((a,b) => a.acc - b.acc);
+  const weak = rows.slice(0, 3);
+  const list = weak.map(({ch, acc, total}) => {
+    const pct = Math.round(acc*100);
+    const level = acc < 0.5 ? '🔴 薄弱' : acc < 0.8 ? '🟡 待巩固' : '🟢 已达标';
+    const sub = DATA.find(s => s.chapters.some(c => c.id === ch.id));
+    return `<div class="weak-row" onclick="startQuiz('chapter','${ch.id}')">
+      <div class="weak-info">
+        <div class="weak-title">${level} ${sub?sub.icon:''} ${ch.title}</div>
+        <div class="weak-meta">正确率 ${pct}%（答对 ${Math.round(acc*total)}/${total} 题）· 点击开始本章专项练习</div>
+      </div>
+      <div class="weak-bar"><i style="width:${pct}%;background:${acc<0.5?'var(--vermillion)':acc<0.8?'var(--gold)':'var(--teal)'}"></i></div>
+    </div>`;
+  }).join("");
+  return `<div class="weak-list">${list}</div>`;
 }
 
 /* ==================== 真实考场模式 ==================== */
