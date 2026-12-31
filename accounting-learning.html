@@ -71,6 +71,7 @@
   }
   main{padding:34px 44px 90px;min-height:calc(100vh - 64px)}
   /* ===== Sidebar ===== */
+  .toc-toggle{font-weight:700;border-left:3px solid var(--gold)}
   .subject-label{
     font-family:var(--sans);font-size:11px;letter-spacing:2px;color:var(--gold);
     font-weight:700;margin:18px 6px 8px;text-transform:uppercase;
@@ -991,20 +992,33 @@ const allChapters = DATA.flatMap(s => s.chapters);
 const sidebar = document.getElementById("sidebar");
 const main = document.getElementById("main");
 
+/* 目录展开状态：默认折叠，点击「📖 目录」按钮展开 */
+let tocOpen = false;
 function renderSidebar(){
   let html = `<div class="chapter-item" onclick="goHome()"><span class="dot"></span>🏠 学习首页</div>`;
   html += `<div class="chapter-item" onclick="openPractice()"><span class="dot" style="background:var(--vermillion);border-color:var(--vermillion)"></span>🎯 练习中心${Object.keys(wrongMap).length?`（错题${Object.keys(wrongMap).length}）`:""}</div>`;
-  DATA.forEach(sub => {
-    html += `<div class="subject-label">${sub.icon} ${sub.name}</div>`;
-    sub.chapters.forEach((ch,i) => {
-      const active = currentChapterId === ch.id ? "active" : "";
-      const done = isMastered(ch.id) ? "done" : "";
-      html += `<div class="chapter-item ${active} ${done}" onclick="openChapter('${sub.id}','${ch.id}')">
-        <span class="dot"></span>第${["一","二","三","四","五","六","七","八","九","十"][i]}章 · ${ch.title}
-      </div>`;
+  /* 目录按钮：点击切换展开/折叠 */
+  html += `<div class="chapter-item toc-toggle" onclick="toggleToc()">
+    <span class="dot" style="background:var(--gold);border-color:var(--gold)"></span>📖 目录 ${tocOpen?"▲":"▼"}
+  </div>`;
+  /* 仅当目录展开时才显示章节列表 */
+  if(tocOpen){
+    DATA.forEach(sub => {
+      html += `<div class="subject-label">${sub.icon} ${sub.name}</div>`;
+      sub.chapters.forEach((ch,i) => {
+        const active = currentChapterId === ch.id ? "active" : "";
+        const done = isMastered(ch.id) ? "done" : "";
+        html += `<div class="chapter-item ${active} ${done}" onclick="openChapter('${sub.id}','${ch.id}')">
+          <span class="dot"></span>第${["一","二","三","四","五","六","七","八","九","十"][i]}章 · ${ch.title}
+        </div>`;
+      });
     });
-  });
+  }
   sidebar.innerHTML = html;
+}
+function toggleToc(){
+  tocOpen = !tocOpen;
+  renderSidebar();
 }
 
 function renderHeader(){
@@ -1077,7 +1091,7 @@ function openSubject(subId){
   main.innerHTML = `
   <div class="view show">
     <div class="breadcrumb"><a onclick="goHome()">首页</a> / ${sub.name}</div>
-    <div class="section-title">${sub.icon} ${sub.name} <small>${sub.note}</small></div>
+    <div class="section-title" id="subjectTop">${sub.icon} ${sub.name} <small>${sub.note}</small></div>
     <div class="subject-grid" style="grid-template-columns:1fr 1fr">
       ${sub.chapters.map((ch,i) => {
         const done = isMastered(ch.id);
@@ -1094,7 +1108,11 @@ function openSubject(subId){
       }).join("")}
     </div>
   </div>`;
-  window.scrollTo({top:0});
+  /* 点击科目卡片时，直接把科目标题滚到视口顶部（而非只滚到页面顶端露出面包屑） */
+  requestAnimationFrame(() => {
+    const el = document.getElementById("subjectTop");
+    if(el) el.scrollIntoView({block:"start", behavior:"instant"});
+  });
 }
 
 function renderBlocks(blocks){
