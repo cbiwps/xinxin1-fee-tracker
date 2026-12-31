@@ -393,7 +393,7 @@
     box-shadow:0 8px 40px rgba(60,40,20,.12);text-align:center;border:1px solid var(--line);
   }
   .login-seal{
-    width:60px;height:60px;background:var(--cinnabar);color:#fff;border-radius:10px;
+    width:60px;height:60px;background:var(--vermillion);color:#fff;border-radius:10px;
     display:flex;align-items:center;justify-content:center;font-family:var(--serif);
     font-size:30px;font-weight:700;margin:0 auto 16px;
   }
@@ -404,17 +404,17 @@
     flex:1;padding:10px;font-family:var(--sans);font-size:14px;cursor:pointer;
     color:var(--ink-faint);border-bottom:2px solid transparent;margin-bottom:-2px;font-weight:600;
   }
-  .login-tab.active{color:var(--cinnabar);border-bottom-color:var(--cinnabar)}
+  .login-tab.active{color:var(--vermillion);border-bottom-color:var(--vermillion)}
   .login-form{display:flex;flex-direction:column;gap:12px}
   .login-input{
     width:100%;box-sizing:border-box;padding:12px 14px;font-family:var(--sans);font-size:14px;
     border:1px solid var(--line);border-radius:8px;
   }
-  .login-input:focus{outline:2px solid var(--cinnabar);border-color:var(--cinnabar)}
+  .login-input:focus{outline:2px solid var(--vermillion);border-color:var(--vermillion)}
   .login-msg{font-family:var(--sans);font-size:12.5px;min-height:18px}
   .login-btn{
     width:100%;padding:13px;font-family:var(--sans);font-size:15px;font-weight:700;
-    background:var(--cinnabar);color:#fff;border:none;border-radius:8px;cursor:pointer;
+    background:var(--vermillion);color:#fff;border:none;border-radius:8px;cursor:pointer;
     letter-spacing:2px;
   }
   .login-btn:hover{background:#a83a2a}
@@ -1065,6 +1065,16 @@ function logoutUser(){
   /* 清空内存数据，回到登录页 */
   doneMap = {}; wrongMap = {}; histStat = {total:0,right:0}; chStat = {}; reviewLog = {};
   showLoginPage();
+}
+
+/* 已登录用户启动时恢复正常布局 */
+function enterApp(){
+  document.querySelector("header").style.display = "";
+  sidebar.style.display = "";
+  main.style.width = "";
+  main.style.maxWidth = "";
+  tocOpen = false;
+  goHome();
 }
 
 /* ==================== 状态与存储（按用户隔离） ==================== */
@@ -3198,9 +3208,11 @@ function evalFeynman(){
 
 /* ==================== 登录页 ==================== */
 function showLoginPage(){
-  sidebar.innerHTML = "";
-  document.querySelector(".shell").style.display = "none";
+  /* 登录页：隐藏 header 和 sidebar，main 全宽居中显示登录卡片 */
   document.querySelector("header").style.display = "none";
+  sidebar.style.display = "none";
+  main.style.width = "100%";
+  main.style.maxWidth = "100%";
   main.innerHTML = `
   <div class="login-view">
     <div class="login-card">
@@ -3242,18 +3254,14 @@ function handleLogin(){
   }
   const r = loginUser(u, p);
   if(!r.ok){ msgEl.textContent = r.msg; msgEl.style.color = "var(--vermillion)"; return; }
-  /* 登录成功 */
+  /* 登录成功：恢复正常布局 */
   currentUser = u.trim();
   localStorage.setItem(SESSION_KEY, currentUser);
   loadUserData();
-  document.querySelector(".shell").style.display = "";
   document.querySelector("header").style.display = "";
-  tocOpen = false;
-  goHome();
-}
-
-/* 登录成功后进入主页时的初始化 */
-function enterApp(){
+  sidebar.style.display = "";
+  main.style.width = "";
+  main.style.maxWidth = "";
   tocOpen = false;
   goHome();
 }
