@@ -313,6 +313,37 @@
   .time-table td.ok{color:var(--teal);font-weight:700}
   .time-table td.no{color:var(--vermillion);font-weight:700}
   @media(max-width:600px){ .time-overview{grid-template-columns:repeat(2,1fr)} }
+  /* ===== 真实考场模式 ===== */
+  .exam-topbar{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    background:var(--paper-warm);border:1px solid var(--line);border-radius:12px;
+    padding:12px 18px;margin-bottom:18px;
+  }
+  .exam-timer{font-family:var(--sans);font-size:20px;font-weight:800;color:var(--ink);letter-spacing:1px}
+  .exam-count{font-family:var(--sans);font-size:13px;color:var(--ink-soft)}
+  .exam-answered{font-family:var(--sans);font-size:13px;color:var(--teal);font-weight:700;margin-left:auto}
+  .exam-layout{display:grid;grid-template-columns:1fr 220px;gap:18px;align-items:start}
+  .exam-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .answer-card{
+    background:var(--paper-warm);border:1px solid var(--line);border-radius:12px;padding:14px;
+    position:sticky;top:16px;
+  }
+  .answer-card .ac-tt{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:2px;color:var(--gold);margin-bottom:10px}
+  .ac-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .ac-cell{
+    aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+    font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;
+    border-radius:6px;background:#fff;border:1px solid var(--line);color:var(--ink-soft);
+  }
+  .ac-cell:hover{border-color:var(--gold)}
+  .ac-ans{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .ac-marked{background:var(--gold);color:#fff;border-color:var(--gold)}
+  .ac-marked-ans{background:var(--vermillion);color:#fff;border-color:var(--vermillion)}
+  .ac-cur{outline:2px solid var(--ink);outline-offset:1px}
+  .ac-legend{display:flex;gap:12px;margin-top:12px;font-family:var(--sans);font-size:10.5px;color:var(--ink-faint);flex-wrap:wrap}
+  .ac-legend .lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+  .lg-ans{background:var(--teal)} .lg-marked{background:var(--gold)} .lg-cur{background:#fff;border:1px solid var(--ink)}
+  @media(max-width:800px){ .exam-layout{grid-template-columns:1fr} .answer-card{position:static} }
   /* ===== 错题本 ===== */
   .wrong-item{
     background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -2161,10 +2192,231 @@ function openPractice(){
         <h3>会计分录实战</h3>
         <p>给出业务场景，从下拉框选择会计科目并指定借贷方向，系统按「有借必有贷、借贷必相等」判分。</p>
       </div>
+      <div class="tool-card" onclick="startExam()">
+        <div class="icon">🎓</div>
+        <h3>真实考场模式</h3>
+        <p>30 题限时 30 分钟，全程不显示答案与解析，可标记题目、答题卡导航，交卷后统一评分与逐题复盘。</p>
+      </div>
     </div>
     <div class="callout">
       <div class="tt">使用提示</div>
       <p>题库与分录均为单文件离线数据，答题进度、错题、正确率都保存在本机浏览器，下次打开自动续上。建议「读一章 → 练对应题 → 攻对应分录」的闭环节奏。</p>
+    </div>
+  </div>`;
+  window.scrollTo({top:0});
+}
+
+/* ==================== 真实考场模式 ==================== */
+const EXAM_TOTAL = 30;        // 试卷题量
+const EXAM_SECONDS = 30 * 60;  // 限时 30 分钟
+let examTimer = null;
+let examSession = null;
+
+function startExam(){
+  /* 组卷：按科目配比从题库随机抽取，打乱顺序；不足则全取 */
+  const practice = QUIZ.filter(q => q.sub === 'practice');
+  const law = QUIZ.filter(q => q.sub === 'law');
+  const pickFrom = (arr, n) => [...arr].sort(() => Math.random() - 0.5).slice(0, n);
+  const half = Math.floor(EXAM_TOTAL / 2);
+  let paper = [...pickFrom(practice, half), ...pickFrom(law, EXAM_TOTAL - half)];
+  if(paper.length < EXAM_TOTAL){
+    const rest = QUIZ.filter(q => !paper.includes(q)).sort(() => Math.random()-0.5).slice(0, EXAM_TOTAL - paper.length);
+    paper = paper.concat(rest);
+  }
+  paper.sort(() => Math.random() - 0.5);
+  examSession = {
+    list: paper,
+    idx: 0,
+    answers: {},   // qid -> pick idx
+    marked: {},    // qid -> bool
+    timeLeft: EXAM_SECONDS,
+    submitted: false
+  };
+  renderExam();
+}
+
+function examTick(){
+  if(!examSession || examSession.submitted) return;
+  examSession.timeLeft--;
+  const el = document.getElementById("examTimer");
+  if(el){
+    const m = Math.floor(examSession.timeLeft/60);
+    const s = examSession.timeLeft%60;
+    el.textContent = "⏳ " + String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+    /* 最后 5 分钟变红警示 */
+    if(examSession.timeLeft <= 300) el.style.color = "var(--vermillion)";
+  }
+  if(examSession.timeLeft <= 0){
+    submitExam(true);  // 时间到自动交卷
+  }
+}
+
+function renderExam(){
+  const s = examSession;
+  if(examTimer) clearInterval(examTimer);
+  examTimer = setInterval(examTick, 1000);
+
+  const q = s.list[s.idx];
+  const sub = subName(q.sub);
+  const chTitle = DATA.flatMap(cm=>cm.chapters).find(c=>c.id===q.ch)?.title || "";
+  const keys = ["A","B","C","D"];
+  const picked = s.answers[q.id];
+  const isMarked = !!s.marked[q.id];
+  const answeredCount = Object.keys(s.answers).length;
+
+  main.innerHTML = `
+  <div class="view show">
+    <div class="breadcrumb"><a onclick="quitExam()">练习中心</a> / 真实考场模式</div>
+    <div class="exam-topbar">
+      <div class="exam-timer" id="examTimer">⏳ 30:00</div>
+      <div class="exam-count">第 ${s.idx+1} / ${s.list.length} 题</div>
+      <div class="exam-answered">已答 ${answeredCount}</div>
+      <button class="mini-btn" onclick="submitExam(false)" style="background:var(--vermillion);color:#fff;border-color:var(--vermillion)">交卷</button>
+    </div>
+    <div class="exam-layout">
+      <div class="q-card" id="qCard">
+        <div class="q-meta">${sub} · ${chTitle} · ${q.type==='single'?'单选题':'判断题'}${isMarked?' · <span style="color:var(--gold)">⚑ 已标记</span>':''}</div>
+        <div class="q-stem">${s.idx+1}. ${q.stem}</div>
+        <div id="opts">
+          ${q.opts.map((o,i)=>`
+            <div class="q-opt ${picked===i?'picked':''}" id="opt${i}" onclick="examAnswer(${i})">
+              <span class="key">${keys[i]}</span><span>${o}</span>
+            </div>`).join("")}
+        </div>
+        <div class="exam-actions">
+          <button class="mini-btn" onclick="toggleMark()">${isMarked?'取消标记':'⚑ 标记本题'}</button>
+          <button class="mini-btn" ${s.idx===0?'disabled style="opacity:.4"':''} onclick="examNav(-1)">← 上一题</button>
+          <button class="mini-btn gold" ${s.idx>=s.list.length-1?'disabled style="opacity:.4"':''} onclick="examNav(1)">下一题 →</button>
+        </div>
+      </div>
+      <div class="answer-card">
+        <div class="ac-tt">答题卡</div>
+        <div class="ac-grid">
+          ${s.list.map((item,i)=>{
+            const ans = s.answers[item.id];
+            const cls = ans!=null ? (s.marked[item.id]?'ac-marked-ans':'ac-ans') : (s.marked[item.id]?'ac-marked':'');
+            return `<div class="ac-cell ${cls} ${i===s.idx?'ac-cur':''}" onclick="examJump(${i})">${i+1}</div>`;
+          }).join("")}
+        </div>
+        <div class="ac-legend">
+          <span><i class="lg lg-ans"></i>已答</span>
+          <span><i class="lg lg-marked"></i>标记</span>
+          <span><i class="lg lg-cur"></i>当前</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  requestAnimationFrame(() => {
+    const card = document.getElementById("qCard");
+    if(card) card.scrollIntoView({block:"start", behavior:"instant"});
+  });
+}
+
+function examAnswer(pick){
+  const s = examSession;
+  const q = s.list[s.idx];
+  s.answers[q.id] = pick;
+  /* 仅更新选中态与已答计数，不判分、不显示解析 */
+  for(let i=0;i<4;i++){
+    const el = document.getElementById("opt"+i);
+    if(el) el.classList.toggle("picked", i===pick);
+  }
+  const ac = document.querySelector(".exam-answered");
+  if(ac) ac.textContent = "已答 " + Object.keys(s.answers).length;
+}
+
+function toggleMark(){
+  const s = examSession;
+  const q = s.list[s.idx];
+  s.marked[q.id] = !s.marked[q.id];
+  renderExam();
+}
+
+function examNav(d){
+  const s = examSession;
+  const next = s.idx + d;
+  if(next < 0 || next >= s.list.length) return;
+  s.idx = next;
+  renderExam();
+}
+
+function examJump(i){
+  examSession.idx = i;
+  renderExam();
+}
+
+function quitExam(){
+  if(examTimer){ clearInterval(examTimer); examTimer=null; }
+  examSession = null;
+  openPractice();
+}
+
+function submitExam(auto){
+  const s = examSession;
+  if(!s || s.submitted) return;
+  const answered = Object.keys(s.answers).length;
+  if(!auto && answered < s.list.length){
+    if(!confirm(`还有 ${s.list.length - answered} 题未作答，确定要交卷吗？`)) return;
+  }
+  s.submitted = true;
+  if(examTimer){ clearInterval(examTimer); examTimer=null; }
+  gradeExam();
+}
+
+function gradeExam(){
+  const s = examSession;
+  const keys = ["A","B","C","D"];
+  let right = 0;
+  const review = s.list.map(q => {
+    const pick = s.answers[q.id];
+    const ok = pick === q.ans;
+    if(ok) right++;
+    /* 答错的收入错题本（沿用既有结构） */
+    if(!ok){
+      wrongMap[q.id] = { pick, time: Date.now() };
+      histStat.total++; histStat.right += 0;
+    } else {
+      /* 答对：若曾在错题本则移除 */
+      if(wrongMap[q.id]) delete wrongMap[q.id];
+      histStat.total++; histStat.right += 1;
+    }
+    saveHist(); saveWrong();
+    return { q, pick, ok };
+  });
+  const pct = Math.round(right / s.list.length * 100);
+  const pass = pct >= 60;
+  const usedSec = EXAM_SECONDS - s.timeLeft;
+  const usedStr = usedSec < 60 ? usedSec + " 秒" : Math.floor(usedSec/60) + " 分 " + (usedSec%60) + " 秒";
+
+  const rows = review.map((r,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td class="stem-cell">${r.q.stem.length>26 ? r.q.stem.slice(0,26)+"…" : r.q.stem}</td>
+      <td>${r.pick!=null?keys[r.pick]:"未答"}</td>
+      <td>${keys[r.q.ans]}</td>
+      <td class="${r.ok?"ok":"no"}">${r.ok?"✓":"✗"}</td>
+    </tr>`).join("");
+
+  main.innerHTML = `
+  <div class="view show">
+    <div class="breadcrumb"><a onclick="openPractice()">练习中心</a> / 考场成绩</div>
+    <div class="q-result">
+      <div class="score" style="${pass?'':'color:var(--vermillion)'}">${pct}<small>分</small></div>
+      <div class="verdict" style="color:${pass?'var(--teal)':'var(--vermillion)'}">${pass?'🎉 恭喜通过考场！':'💪 未达及格线，继续加油'}</div>
+      <div class="sub">${s.list.length} 题答对 ${right} 题 · 用时 ${usedStr} · ${pass?'已达60分及格线':'距及格线还差 '+(60-pct)+' 分'}</div>
+
+      <div class="time-table-wrap" style="margin-top:20px">
+        <div class="tt">📋 逐题复盘（你的答案 / 正确答案）</div>
+        <table class="time-table">
+          <thead><tr><th>题号</th><th>题干</th><th>你的答案</th><th>正确答案</th><th>判定</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px">
+        <button class="mini-btn gold" style="padding:12px 26px;font-size:14px" onclick="startExam()">再考一场</button>
+        <button class="mini-btn" style="padding:12px 26px;font-size:14px" onclick="openPractice()">返回练习中心</button>
+      </div>
     </div>
   </div>`;
   window.scrollTo({top:0});
