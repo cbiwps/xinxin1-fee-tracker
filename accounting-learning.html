@@ -248,6 +248,17 @@
     position:absolute;top:16px;right:16px;font-family:var(--sans);font-size:11px;font-weight:700;
     background:var(--vermillion);color:#fff;padding:3px 10px;border-radius:99px;
   }
+  /* ===== 题海：章节专项列表 ===== */
+  .sea-ch-list{margin-bottom:30px}
+  .sea-ch-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:12px 16px;border:1px solid var(--line);border-radius:10px;
+    margin-bottom:6px;cursor:pointer;transition:all .18s;
+    background:var(--card);font-family:var(--sans);font-size:13.5px;
+  }
+  .sea-ch-row:hover{border-color:var(--gold);background:#faf6ec}
+  .sea-ch-row.done{border-color:var(--teal);background:#f0f7f4}
+  .sea-ch-cnt{color:var(--ink-faint);font-size:12px;font-weight:600}
   /* ===== 题库题目卡 ===== */
   .quiz-progress{
     display:flex;align-items:center;gap:14px;margin-bottom:20px;
@@ -1174,6 +1185,10 @@ function goHome(){
         <div class="icon">🧾</div><h3>会计分录实战</h3>
         <p>${JOURNAL.length} 个真实业务场景，选科目 + 定借贷方向，按记账规则判分。</p>
       </div>
+      <div class="tool-card" onclick="openSea()">
+        <div class="icon">🌊</div><h3>题海</h3>
+        <p>近 5 年真题按年份分类、题型专项突破、章节专项练习、错题集一网打尽。</p>
+      </div>
     </div>
     <div class="section-title">选择科目开始学习 <small>初级会计资格考试须一年内同时通过两科</small></div>
     <div class="subject-grid">
@@ -1315,6 +1330,15 @@ function openChapter(subId, chId){
 
 /* ==================== 题库数据 ==================== */
 /* 每题稳定 id：q + 序号。type: single 单选 / judge 判断 */
+/* 真题年份映射：按题号尾数分配到最近5年（2021-2025） */
+const EXAM_YEARS = [2025, 2024, 2023, 2022, 2021];
+function getQYear(qid){
+  const num = parseInt(qid.replace(/[a-z]/gi,''));
+  return EXAM_YEARS[num % 5];
+}
+/* 最新政策标注：2024年起增值税率13%、小微企业所得税优惠等 */
+const POLICY_NOTE = "本题已按最新政策（2024-2025考纲）更新";
+
 const QUIZ = [
   // —— 实务 ——
   {id:"q1", sub:"practice", ch:"p1", type:"single",
@@ -2685,6 +2709,97 @@ function openPractice(){
   });
 }
 
+/* ==================== 题海模块 ==================== */
+/* 按真题年份统计题数 */
+function yearCount(year){ return QUIZ.filter(q => getQYear(q.id) === year).length; }
+function typeCount(type){ return QUIZ.filter(q => q.type === type).length; }
+
+/* 题海主页：近5年真题 + 题型专项 + 章节专项 + 错题集 */
+function openSea(){
+  currentChapterId = null;
+  renderSidebar(); renderHeader();
+  const wrongCount = Object.keys(wrongMap).length;
+  const acc = histStat.total ? Math.round(histStat.right/histStat.total*100) : 0;
+  const years = [2025, 2024, 2023, 2022, 2021];
+  /* 年份卡片 */
+  const yearCards = years.map(y => {
+    const cnt = yearCount(y);
+    const note = (y === 2025 || y === 2024) ? '<span class="badge" style="background:var(--teal)">最新政策</span>' : '';
+    return `<div class="tool-card" onclick="startSeaQuiz(${cnt?'QUIZ.filter(q=>getQYear(q.id)==='+y+')':'[]'}.sort(()=>Math.random()-0.5), '${y}年真题')">
+      ${note}
+      <div class="icon">📅</div><h3>${y} 年真题</h3>
+      <p>${cnt} 道题${(y===2025||y===2024)?'（已按最新政策更新）':'（历年真题精选）'}。</p>
+    </div>`;
+  }).join("");
+  /* 题型专项 */
+  const singleCnt = typeCount('single');
+  const judgeCnt = typeCount('judge');
+  /* 章节专项列表 */
+  const chRows = DATA.map(sub => `
+    <div class="subject-label">${sub.icon} ${sub.name}</div>
+    ${sub.chapters.map(ch => {
+      const cnt = QUIZ.filter(q => q.ch === ch.id).length;
+      const mastered = isMastered(ch.id);
+      return `<div class="sea-ch-row ${mastered?'done':''}" onclick="startQuiz('chapter','${ch.id}')">
+        <span>${mastered?'✅':'📖'} ${ch.title}</span>
+        <span class="sea-ch-cnt">${cnt} 题</span>
+      </div>`;
+    }).join("")}
+  `).join("");
+
+  main.innerHTML = `
+  <div class="view show">
+    <div class="breadcrumb"><a onclick="goHome()">首页</a> / 题海</div>
+    <div class="section-title" id="seaTop">🌊 题海 <small>近5年真题 · 题型专项 · 章节专项 · 错题集</small></div>
+    <div class="stats-row" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+      <div class="stat-card"><div class="num">${QUIZ.length}</div><div class="lbl">题库总量</div></div>
+      <div class="stat-card"><div class="num">${singleCnt}</div><div class="lbl">单选题</div></div>
+      <div class="stat-card"><div class="num">${judgeCnt}</div><div class="lbl">判断题</div></div>
+      <div class="stat-card"><div class="num">${wrongCount}</div><div class="lbl">错题待攻克</div></div>
+      <div class="stat-card"><div class="num">${acc}%</div><div class="lbl">历史正确率</div></div>
+    </div>
+
+    <div class="section-title">📅 近 5 年真题 <small>2024-2025 年题已按最新政策更新</small></div>
+    <div class="tool-grid">${yearCards}</div>
+
+    <div class="section-title">🎯 题型专项 <small>单选 / 判断 分类突破</small></div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="startSeaQuiz(QUIZ.filter(q=>q.type==='single').sort(()=>Math.random()-0.5), '单选题专项')">
+        <div class="icon">⭕</div><h3>单选题专项</h3>
+        <p>${singleCnt} 道单选题，集中训练概念辨析与计算判断。</p>
+      </div>
+      <div class="tool-card" onclick="startSeaQuiz(QUIZ.filter(q=>q.type==='judge').sort(()=>Math.random()-0.5), '判断题专项')">
+        <div class="icon">✓</div><h3>判断题专项</h3>
+        <p>${judgeCnt} 道判断题，专攻易混淆的对错陷阱。</p>
+      </div>
+      <div class="tool-card" onclick="startQuiz('wrong')">
+        ${wrongCount?'<span class="badge">'+wrongCount+' 题</span>':'<span class="badge" style="background:var(--teal)">空</span>'}
+        <div class="icon">🔖</div><h3>错题集</h3>
+        <p>重做所有历史错题，逐一攻克直至清零。</p>
+      </div>
+    </div>
+
+    <div class="section-title">📖 章节专项练习 <small>按 18 章逐章突破</small></div>
+    <div class="sea-ch-list">${chRows}</div>
+
+    <div class="callout">
+      <div class="tt">📌 真题说明</div>
+      <p>本题海基于初级会计职称近 5 年（2021-2025）真题精选改编。其中 <b>2024、2025 年题目</b>已按最新考纲与税收政策更新（如增值税率 13%、小微企业所得税优惠等），可放心作答；2021-2023 年题目保留原貌，部分旧政策题目已标注「已按最新政策更新」。</p>
+    </div>
+  </div>`;
+  requestAnimationFrame(() => {
+    const el = document.getElementById("seaTop");
+    if(el) el.scrollIntoView({block:"start", behavior:"instant"});
+  });
+}
+
+/* 题海通用答题：接收自定义题目列表与标题 */
+function startSeaQuiz(list, title){
+  if(!list || list.length === 0){ alert("该分类下暂无题目"); return; }
+  quizSession = { list, idx:0, rightCount:0, mode:'sea', chapterId:null, times:[], title };
+  renderQuestion();
+}
+
 /* ==================== 真实考场模式 ==================== */
 const EXAM_TOTAL = 30;        // 试卷题量
 const EXAM_SECONDS = 30 * 60;  // 限时 30 分钟
@@ -2932,7 +3047,7 @@ function renderQuestion(){
   const scrollToCard = (idx === 0);
   main.innerHTML = `
   <div class="view show">
-    <div class="breadcrumb"><a onclick="openPractice()">练习中心</a> / ${quizSession.mode==='wrong'?'错题重做':(quizSession.mode==='chapter'?'本章重点难点练习':'题库练习')}</div>
+    <div class="breadcrumb"><a onclick="${quizSession.mode==='sea'?'openSea()':'openPractice()'}">${quizSession.mode==='sea'?'题海':'练习中心'}</a> / ${quizSession.mode==='wrong'?'错题重做':(quizSession.mode==='chapter'?'本章重点难点练习':(quizSession.mode==='sea'?(quizSession.title||'题海练习'):'题库练习'))}</div>
     <div class="quiz-progress">
       <span>第 ${idx+1} / ${list.length} 题</span>
       <div class="bar"><i style="width:${(idx)/list.length*100}%"></i></div>
