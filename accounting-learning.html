@@ -376,6 +376,42 @@
   .badge.due-tomorrow{background:var(--ink-faint);color:#fff}
   .review-item-actions{display:flex;gap:8px;flex-shrink:0}
   @media(max-width:600px){ .review-item{flex-direction:column;align-items:flex-start} .review-item-actions{width:100%} }
+  /* ===== 费曼学习法 ===== */
+  .feynman-panel{
+    margin:22px 0 26px;padding:24px 28px;border-radius:14px;text-align:left;
+    background:linear-gradient(135deg,#f5eef7,#ece0f0);border:1px solid #6b4c8a;
+  }
+  .feynman-header{font-family:var(--serif);font-size:17px;font-weight:700;color:#6b4c8a;margin-bottom:10px;letter-spacing:1px}
+  .feynman-tip{font-family:var(--sans);font-size:13px;color:var(--ink-soft);line-height:1.8;margin-bottom:14px}
+  .feynman-tip .hint{font-size:11.5px;color:var(--ink-faint);margin-top:6px}
+  .feynman-chapter{font-family:var(--sans);font-size:12px;font-weight:600;color:var(--ink);background:#fff;padding:8px 14px;border-radius:8px;margin-bottom:14px;border:1px solid var(--line)}
+  .feynman-input{
+    width:100%;box-sizing:border-box;padding:14px 16px;font-family:var(--sans);font-size:14px;
+    border:1px solid var(--line);border-radius:10px;resize:vertical;line-height:1.8;color:var(--ink);
+    background:#fff;
+  }
+  .feynman-input:focus{outline:2px solid #6b4c8a;border-color:#6b4c8a}
+  .feynman-result{
+    margin:20px 0;padding:28px;border-radius:14px;text-align:center;
+    background:#fff;border:1px solid var(--line);
+  }
+  .feynman-score{font-size:56px;font-weight:800;font-family:var(--sans);line-height:1}
+  .feynman-score small{font-size:24px}
+  .feynman-verdict{font-family:var(--serif);font-size:16px;font-weight:700;margin:12px 0 18px}
+  .feynman-detail{text-align:left;margin-bottom:18px}
+  .feynman-bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin-bottom:10px}
+  .feynman-bar-fill{height:100%;border-radius:7px;transition:width .5s}
+  .feynman-stats{font-family:var(--sans);font-size:13px;color:var(--ink-soft);margin-bottom:12px}
+  .feynman-matched,.feynman-missed{margin-bottom:8px;font-family:var(--sans);font-size:12.5px;line-height:2}
+  .feynman-matched .tag,.feynman-missed .tag{
+    display:inline-block;padding:2px 10px;margin:2px 4px;border-radius:99px;font-weight:600;
+  }
+  .feynman-matched .tag.ok{background:#e6f4f0;color:var(--teal);border:1px solid var(--teal)}
+  .feynman-missed .tag.no{background:#f7e9e6;color:var(--vermillion);border:1px solid var(--vermillion)}
+  .feynman-advice{
+    text-align:left;font-family:var(--sans);font-size:13px;color:var(--ink-soft);
+    background:var(--paper-warm);padding:14px 18px;border-radius:10px;line-height:1.8;
+  }
   /* ===== 错题本 ===== */
   .wrong-item{
     background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -1119,6 +1155,21 @@ function openChapter(subId, chId){
         </button>
         <div class="cta-hint">只抽取本章配套题目，答对 ≥80% 自动标记为「已掌握本章」</div>
       </div>` : ""}
+      ${(() => { const chJ = JOURNAL.filter(j => j.ch === chId); return chJ.length > 0 ? `
+      <div class="ch-practice-cta" style="background:linear-gradient(135deg,#e8f0f7,#d4e4f0);border-color:var(--ink-soft)">
+        <div class="cta-tt">学以致用，动手编制会计分录</div>
+        <button class="mini-btn" style="background:var(--ink);border-color:var(--ink);color:#fff" onclick="startChapterJournal('${chId}')">
+          🧾 开始本章分录实战练习（${chJ.length} 题） →
+        </button>
+        <div class="cta-hint">只抽取本章相关业务场景，选科目 + 定借贷方向</div>
+      </div>` : ""; })()}
+      <div class="ch-practice-cta" style="background:linear-gradient(135deg,#f5eef7,#e8dff0);border-color:var(--ink-soft)">
+        <div class="cta-tt">费曼学习法：用自己的话讲出来，才是真学会</div>
+        <button class="mini-btn" style="background:#6b4c8a;border-color:#6b4c8a;color:#fff" onclick="openFeynman('${chId}')">
+          🎤 口述本节核心内容，评估掌握度 →
+        </button>
+        <div class="cta-hint">合上书，用自己的话复述本节要点，系统将评估你覆盖了多少核心知识</div>
+      </div>
       <div class="article-nav">
         <button onclick="openChapter('${subId}','${prev?prev.id:chId}')" style="${prev?"":"visibility:hidden"}">
           <span class="dir">← 上一章</span>${prev?prev.title:""}
@@ -2125,34 +2176,34 @@ const QUIZ = [
 /* entries: 两行分录，每行 [科目, 方向dr/cr, 是否可用该科目]
    opts: 可选科目下拉列表 */
 const JOURNAL = [
-  {id:"j1", scene:"企业从银行提取现金2,000元备用。", opts:["库存现金","银行存款","管理费用","其他应收款"],
+  {id:"j1", ch:"p1", scene:"企业从银行提取现金2,000元备用。", opts:["库存现金","银行存款","管理费用","其他应收款"],
    ans:[["库存现金","dr"],["银行存款","cr"]],
    exp:"资产内部一增一减：现金增加记借方，银行存款减少记贷方。"},
-  {id:"j2", scene:"企业购入原材料一批，价款10,000元，增值税进项税额1,300元，款项以银行存款支付，材料已入库。",
+  {id:"j2", ch:"p3", scene:"企业购入原材料一批，价款10,000元，增值税进项税额1,300元，款项以银行存款支付，材料已入库。",
    opts:["原材料","银行存款","应交税费—应交增值税（进项税额）","应付账款","在途物资"],
    ans:[["原材料","dr"],["应交税费—应交增值税（进项税额）","dr"],["银行存款","cr"]],
    exp:"料、税均为资产/可抵扣项增加记借方；银行存款减少记贷方。注意已入库用「原材料」，未入库才用「在途物资」。"},
-  {id:"j3", scene:"企业销售产品一批，价款50,000元，增值税销项税额6,500元，款项已收存银行。",
+  {id:"j3", ch:"p5", scene:"企业销售产品一批，价款50,000元，增值税销项税额6,500元，款项已收存银行。",
    opts:["银行存款","主营业务收入","应交税费—应交增值税（销项税额）","应收账款","其他业务收入"],
    ans:[["银行存款","dr"],["主营业务收入","cr"],["应交税费—应交增值税（销项税额）","cr"]],
    exp:"收款增加记借方；收入与销项税（负债增加）记贷方。"},
-  {id:"j4", scene:"企业计提本月应付职工工资，其中生产工人工资30,000元，车间管理人员工资8,000元，行政管理人员工资12,000元。",
+  {id:"j4", ch:"p6", scene:"企业计提本月应付职工工资，其中生产工人工资30,000元，车间管理人员工资8,000元，行政管理人员工资12,000元。",
    opts:["生产成本","制造费用","管理费用","应付职工薪酬","销售费用"],
    ans:[["生产成本","dr"],["制造费用","dr"],["管理费用","dr"],["应付职工薪酬","cr"]],
    exp:"谁受益谁承担：生产工人进生产成本，车间间接进制造费用，行政进管理费用；应付职工薪酬（负债）增加记贷方。"},
-  {id:"j5", scene:"企业以银行存款偿还前欠某供应商货款20,000元。",
+  {id:"j5", ch:"p6", scene:"企业以银行存款偿还前欠某供应商货款20,000元。",
    opts:["应付账款","银行存款","应收账款","预付账款","短期借款"],
    ans:[["应付账款","dr"],["银行存款","cr"]],
    exp:"偿还欠款：应付账款（负债）减少记借方；银行存款减少记贷方。"},
-  {id:"j6", scene:"企业销售不需用的原材料一批，价款3,000元，款项收到存入银行（不考虑增值税）。",
+  {id:"j6", ch:"p5", scene:"企业销售不需用的原材料一批，价款3,000元，款项收到存入银行（不考虑增值税）。",
    opts:["银行存款","其他业务收入","主营业务收入","原材料","营业外收入"],
    ans:[["银行存款","dr"],["其他业务收入","cr"]],
    exp:"出售原材料属企业兼营业务，收入走「其他业务收入」，不是「主营业务收入」。"},
-  {id:"j7", scene:"企业计提本月固定资产折旧，其中车间用设备折旧15,000元，行政管理部门用设备折旧6,000元。",
+  {id:"j7", ch:"p4", scene:"企业计提本月固定资产折旧，其中车间用设备折旧15,000元，行政管理部门用设备折旧6,000元。",
    opts:["制造费用","管理费用","累计折旧","生产成本","销售费用"],
    ans:[["制造费用","dr"],["管理费用","dr"],["累计折旧","cr"]],
    exp:"折旧按使用部门归集：车间进制造费用，行政进管理费用；「累计折旧」是资产备抵科目，增加记贷方。"},
-  {id:"j8", scene:"企业结转本月已销售产品的生产成本40,000元。",
+  {id:"j8", ch:"p5", scene:"企业结转本月已销售产品的生产成本40,000元。",
    opts:["主营业务成本","库存商品","生产成本","其他业务成本","制造费用"],
    ans:[["主营业务成本","dr"],["库存商品","cr"]],
    exp:"确认收入同期结转成本：主营业务成本增加（费用）记借方；库存商品（资产）减少记贷方。"},
@@ -2330,7 +2381,7 @@ function openPractice(){
   main.innerHTML = `
   <div class="view show">
     <div class="breadcrumb"><a onclick="goHome()">首页</a> / 练习中心</div>
-    <div class="section-title">练习中心 <small>学完即练，错题自动归集</small></div>
+    <div class="section-title" id="practiceTop">练习中心 <small>学完即练，错题自动归集</small></div>
     <div class="stats-row" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
       <div class="stat-card"><div class="num">${QUIZ.length}</div><div class="lbl">题库总量（单选+判断）</div></div>
       <div class="stat-card"><div class="num">${wrongCount}</div><div class="lbl">错题本待攻克</div></div>
@@ -2365,7 +2416,11 @@ function openPractice(){
       <p>题库与分录均为单文件离线数据，答题进度、错题、正确率都保存在本机浏览器，下次打开自动续上。建议「读一章 → 练对应题 → 攻对应分录」的闭环节奏。</p>
     </div>
   </div>`;
-  window.scrollTo({top:0});
+  /* 点击练习中心时，直接把页面标题滚到视口顶部（而非只滚到页面顶端） */
+  requestAnimationFrame(() => {
+    const el = document.getElementById("practiceTop");
+    if(el) el.scrollIntoView({block:"start", behavior:"instant"});
+  });
 }
 
 /* ==================== 真实考场模式 ==================== */
@@ -2800,13 +2855,23 @@ function openChapterOf(chId){
 /* ==================== 分录实战 ==================== */
 let jeIdx = 0;
 let jeRight = 0;
+let jePool = JOURNAL;  // 当前练习的分录池（默认全部）
 function openJournal(){
   currentChapterId = null; jeIdx = 0; jeRight = 0;
+  jePool = JOURNAL;
+  renderSidebar(); renderHeader();
+  renderJournal();
+}
+/* 按章节启动分录实战 */
+function startChapterJournal(chId){
+  currentChapterId = null; jeIdx = 0; jeRight = 0;
+  jePool = JOURNAL.filter(j => j.ch === chId);
+  if(jePool.length === 0){ alert("本章暂无配套分录题"); return; }
   renderSidebar(); renderHeader();
   renderJournal();
 }
 function renderJournal(){
-  const j = JOURNAL[jeIdx];
+  const j = jePool[jeIdx];
   const rows = j.ans.map((_,i)=>i).map(i=>`
     <div class="je-row">
       <select class="je-select" id="jeSub${i}">
@@ -2823,11 +2888,11 @@ function renderJournal(){
   <div class="view show">
     <div class="breadcrumb"><a onclick="openPractice()">练习中心</a> / 会计分录实战</div>
     <div class="quiz-progress">
-      <span>第 ${jeIdx+1} / ${JOURNAL.length} 题</span>
-      <div class="bar"><i style="width:${jeIdx/JOURNAL.length*100}%"></i></div>
+      <span>第 ${jeIdx+1} / ${jePool.length} 题</span>
+      <div class="bar"><i style="width:${jeIdx/jePool.length*100}%"></i></div>
       <span>已对 ${jeRight}</span>
     </div>
-    <div class="je-scene">
+    <div class="je-scene" id="jeScene">
       <span class="tag">业务场景</span>
       <div class="scene">${j.scene}</div>
       ${rows}
@@ -2837,7 +2902,11 @@ function renderJournal(){
       <div class="je-result" id="jeResult"></div>
     </div>
   </div>`;
-  window.scrollTo({top:0});
+  /* 进入分录实战时，直接把业务场景卡片滚到视口顶部（而非只滚到页面顶端露出面包屑） */
+  requestAnimationFrame(() => {
+    const el = document.getElementById("jeScene");
+    if(el) el.scrollIntoView({block:"start", behavior:"instant"});
+  });
 }
 const jeDirState = {};
 function setDir(i, dir){
@@ -2846,7 +2915,7 @@ function setDir(i, dir){
   document.getElementById("jeDir"+i+"cr").className = dir==='cr' ? "on-credit" : "";
 }
 function checkJournal(){
-  const j = JOURNAL[jeIdx];
+  const j = jePool[jeIdx];
   let userEntries = [];
   let missingDir = false;
   for(let i=0;i<j.ans.length;i++){
@@ -2868,8 +2937,8 @@ function checkJournal(){
   </table>
   <p style="margin-top:10px;font-size:13px;color:var(--ink-soft)">💡 ${j.exp}</p>
   <div style="margin-top:12px">
-    <button class="mini-btn gold" style="padding:10px 26px" onclick="${jeIdx===JOURNAL.length-1?'finishJournal()':'nextJournal()'}">
-    ${jeIdx===JOURNAL.length-1?'查看成绩 →':'下一题 →'}</button>
+    <button class="mini-btn gold" style="padding:10px 26px" onclick="${jeIdx===jePool.length-1?'finishJournal()':'nextJournal()'}">
+    ${jeIdx===jePool.length-1?'查看成绩 →':'下一题 →'}</button>
   </div>`;
   box.className = "je-result show " + (ok?"ok":"no");
   box.innerHTML = html;
@@ -2891,6 +2960,126 @@ function finishJournal(){
     </div>
   </div>`;
   window.scrollTo({top:0});
+}
+
+/* ==================== 费曼学习法口述评估 ==================== */
+/* 每章核心关键词：用于匹配用户口述内容，计算知识覆盖率 */
+const FEYNMAN_KEYWORDS = {
+  p1: ["会计主体","持续经营","会计分期","货币计量","核算","监督","权责发生制","收付实现制","可靠性","相关性","实质重于形式","重要性","谨慎性","及时性"],
+  p2: ["资产","负债","所有者权益","收入","费用","利润","借方","贷方","有借必有贷","借贷必相等","会计科目","账户","试算平衡","复式记账"],
+  p3: ["库存现金","银行存款","其他货币资金","应收票据","应收账款","预付账款","其他应收款","坏账准备","应收款项减值","直接转销法","备抵法"],
+  p4: ["原材料","在途物资","库存商品","委托加工物资","存货跌价准备","先进先出法","月末一次加权平均法","移动加权平均法","个别计价法","成本与可变现净值"],
+  p5: ["固定资产","累计折旧","年限平均法","工作量法","双倍余额递减法","年数总和法","无形资产","累计摊销","处置固定资产","在建工程","固定资产清理"],
+  p6: ["短期借款","应付票据","应付账款","预收账款","应付职工薪酬","应交税费","应交增值税","进项税额","销项税额","长期借款","应付债券","应付股利","其他应付款"],
+  p7: ["实收资本","资本公积","其他综合收益","盈余公积","未分配利润","留存收益","利润分配","资本溢价","股本溢价","回购股票","减资"],
+  p8: ["主营业务收入","其他业务收入","主营业务成本","其他业务成本","税金及附加","销售费用","管理费用","财务费用","营业利润","利润总额","净利润","所得税费用","营业外收支"],
+  p9: ["生产成本","制造费用","直接材料","直接人工","辅助生产费用","品种法","分批法","分步法","约当产量法","定额比例法","在产品","完工产品"],
+  p10: ["政府会计","预算会计","财务会计","双功能","双基础","双报告","国库集中支付","财政直接支付","财政授权支付","零余额账户","政府财务报告","政府决算报告","净资产"],
+  l1: ["法的本质","法的特征","法律关系主体","法律关系客体","法律事实","行为能力","权利能力","宪法","法律","行政法规","地方性法规","规章","法的分类","法的渊源"],
+  l2: ["会计法律制度","会计法","会计主管人员","总会计师","会计凭证","原始凭证","记账凭证","会计账簿","财务会计报告","会计档案","会计监督","内部控制","代理记账","会计岗位"],
+  l3: ["支付结算","银行汇票","商业汇票","银行本票","支票","汇兑","托收承付","委托收款","银行卡","信用证","票据行为","出票","背书","承兑","保证","票据当事人"],
+  l4: ["增值税","一般纳税人","小规模纳税人","销项税额","进项税额","进项税额转出","视同销售","不得抵扣","消费税","从价计征","从量计征","复合计征","委托加工","组成计税价格"],
+  l5: ["企业所得税","应纳税所得额","收入总额","不征税收入","免税收入","各项扣除","业务招待费","广告费","职工福利费","工会经费","职工教育经费","亏损弥补","固定资产折旧","个人所得税","综合所得","专项附加扣除"],
+  l6: ["房产税","从价计征","从租计征","契税","土地增值税","超率累进","印花税","城镇土地使用税","车船税","资源税","环境保护税","车辆购置税","耕地占用税"],
+  l7: ["税务登记","发票管理","纳税申报","税款征收","税务检查","税务行政复议","税收法律责任","偷税","欠税","抗税","骗税","滞纳金","强制执行","保全措施"],
+  l8: ["劳动合同","劳动关系","试用期","服务期","竞业限制","经济补偿","赔偿金","劳务派遣","非全日制用工","社会保险","养老保险","医疗保险","工伤保险","失业保险","生育保险","住房公积金"]
+};
+
+let feynmanChId = null;
+function openFeynman(chId){
+  feynmanChId = chId;
+  const ch = allChapters.find(c => c.id === chId);
+  const sub = DATA.find(s => s.chapters.some(c => c.id === chId));
+  currentChapterId = chId;
+  renderSidebar(); renderHeader();
+  main.innerHTML = `
+  <div class="view show">
+    <div class="breadcrumb"><a onclick="goHome()">首页</a> / <a onclick="openSubject('${sub.id}')">${sub.name}</a> / <a onclick="openChapter('${sub.id}','${chId}')">${ch.title}</a> / 费曼口述</div>
+    <div class="feynman-panel">
+      <div class="feynman-header">🎤 费曼学习法 · 口述本节核心内容</div>
+      <div class="feynman-tip">
+        <p>请<strong>合上书</strong>，用你自己的话，把本节的核心知识点讲出来。想象你正在向一个完全不懂会计的朋友解释这些概念。</p>
+        <p class="hint">提示：尽量涵盖本节提到的<strong>关键概念、分类、计算方法、会计分录规则</strong>等核心要点。至少写 200 字以上。</p>
+      </div>
+      <div class="feynman-chapter">当前章节：${sub.icon} ${sub.name} · ${ch.title}</div>
+      <textarea id="feynmanText" class="feynman-input" rows="10" placeholder="在这里用自己的话复述本节内容……&#10;&#10;例如：会计的基本假设包括会计主体、持续经营、会计分期和货币计量……"></textarea>
+      <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+        <button class="mini-btn gold" style="padding:12px 30px;font-size:14px" onclick="evalFeynman()">🔍 评估我的掌握度</button>
+        <button class="mini-btn" onclick="openChapter('${sub.id}','${chId}')">← 返回章节学习</button>
+        <span id="feynmanCount" style="font-family:var(--sans);font-size:12px;color:var(--ink-faint)">已输入 0 字</span>
+      </div>
+    </div>
+    <div id="feynmanResult"></div>
+  </div>`;
+  requestAnimationFrame(() => {
+    const el = document.querySelector(".feynman-panel");
+    if(el) el.scrollIntoView({block:"start", behavior:"instant"});
+  });
+  /* 实时字数统计 */
+  document.getElementById("feynmanText").addEventListener("input", function(){
+    document.getElementById("feynmanCount").textContent = "已输入 " + this.value.length + " 字";
+  });
+}
+
+function evalFeynman(){
+  const text = document.getElementById("feynmanText").value.trim();
+  if(text.length < 20){
+    alert("请至少输入 20 字以上的内容，再进行评估。");
+    return;
+  }
+  const keywords = FEYNMAN_KEYWORDS[feynmanChId] || [];
+  if(keywords.length === 0){
+    document.getElementById("feynmanResult").innerHTML = `<div class="feynman-result"><p>本章暂无关键词库，直接返回吧。</p></div>`;
+    return;
+  }
+  /* 匹配关键词：在用户文本中查找每个关键词 */
+  const matched = [];
+  const missed = [];
+  keywords.forEach(kw => {
+    if(text.includes(kw)) matched.push(kw);
+    else missed.push(kw);
+  });
+  const coverage = Math.round(matched.length / keywords.length * 100);
+  const ch = allChapters.find(c => c.id === feynmanChId);
+
+  let verdict, color, advice;
+  if(coverage >= 80){
+    verdict = "🎉 优秀！你已经能用自己的话清晰讲解本节核心内容";
+    color = "var(--teal)";
+    advice = "你的知识覆盖率很高，说明你真正理解了本节内容。建议：1) 继续做本章练习题巩固；2) 尝试用更简短的语言再次概括；3) 等待艾宾浩斯复习提醒进行间隔回顾。";
+  } else if(coverage >= 50){
+    verdict = "💪 不错！你已经掌握了本节的主要框架，但还有一些细节遗漏";
+    color = "var(--gold)";
+    advice = "你已经覆盖了大部分核心概念，但以下关键词没有提到：<br>" + missed.map(k=>`「${k}」`).join("、") + "<br>建议回到章节内容，重点阅读这些遗漏的部分，然后再用自己的话补充讲解。";
+  } else if(coverage >= 25){
+    verdict = "📖 还需努力，你只掌握了本节的一小部分";
+    color = "var(--vermillion)";
+    advice = "你的知识覆盖率较低，以下核心概念没有提到：<br>" + missed.map(k=>`「${k}」`).join("、") + "<br>建议：1) 重新精读章节内容；2) 特别关注上述遗漏概念；3) 读完后再次口述评估。";
+  } else {
+    verdict = "⚠️ 还需要重新学习本节";
+    color = "var(--vermillion)";
+    advice = "你目前对本节内容的掌握较少，以下核心概念都没有提到：<br>" + missed.map(k=>`「${k}」`).join("、") + "<br>建议从头重新阅读章节内容，理解每个概念后再尝试口述。";
+  }
+
+  document.getElementById("feynmanResult").innerHTML = `
+  <div class="feynman-result">
+    <div class="feynman-score" style="color:${color}">${coverage}<small>%</small></div>
+    <div class="feynman-verdict" style="color:${color}">${verdict}</div>
+    <div class="feynman-detail">
+      <div class="feynman-bar">
+        <div class="feynman-bar-fill" style="width:${coverage}%;background:${color}"></div>
+      </div>
+      <div class="feynman-stats">已覆盖 ${matched.length} / ${keywords.length} 个核心关键词</div>
+      ${matched.length > 0 ? `<div class="feynman-matched"><strong>✓ 已提到：</strong>${matched.map(k=>`<span class="tag ok">${k}</span>`).join(" ")}</div>` : ""}
+      ${missed.length > 0 ? `<div class="feynman-missed"><strong>✗ 未提到：</strong>${missed.map(k=>`<span class="tag no">${k}</span>`).join(" ")}</div>` : ""}
+    </div>
+    <div class="feynman-advice">${advice}</div>
+    <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+      <button class="mini-btn gold" style="padding:11px 26px" onclick="evalFeynman()">🔄 重新评估</button>
+      <button class="mini-btn" style="padding:11px 26px" onclick="openChapter('${feynmanChId.startsWith('p') ? 'practice' : 'law'}','${feynmanChId}')">← 回到章节精读</button>
+      <button class="mini-btn" style="padding:11px 26px" onclick="startQuiz('chapter','${feynmanChId}')">🎯 开始本章练习</button>
+    </div>
+  </div>`;
 }
 
 /* ==================== 启动 ==================== */
