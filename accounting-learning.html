@@ -344,6 +344,38 @@
   .ac-legend .lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}
   .lg-ans{background:var(--teal)} .lg-marked{background:var(--gold)} .lg-cur{background:#fff;border:1px solid var(--ink)}
   @media(max-width:800px){ .exam-layout{grid-template-columns:1fr} .answer-card{position:static} }
+  /* ===== 艾宾浩斯复习提醒面板 ===== */
+  .review-panel{
+    margin:22px 0 26px;padding:20px 26px;border-radius:14px;text-align:left;
+    background:linear-gradient(135deg,#eef4f1,#ddeae4);border:1px solid var(--teal);
+  }
+  .review-header{
+    font-family:var(--serif);font-size:16px;font-weight:700;color:var(--ink);
+    margin-bottom:6px;letter-spacing:1px;
+  }
+  .review-header small{font-family:var(--sans);font-size:11px;color:var(--ink-faint);font-weight:400;margin-left:8px}
+  .review-tip{font-family:var(--sans);font-size:12.5px;color:var(--ink-soft);margin-bottom:14px;line-height:1.6}
+  .review-empty{font-family:var(--sans);font-size:13px;color:var(--ink-soft);line-height:1.8}
+  .review-empty .hint{font-size:11.5px;color:var(--ink-faint);margin-top:6px}
+  .review-item{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:12px 16px;margin-bottom:10px;border-radius:10px;
+    background:#fff;border:1px solid var(--line);
+  }
+  .review-item.due-overdue{border-left:4px solid var(--vermillion)}
+  .review-item.due-soon{border-left:4px solid var(--gold)}
+  .review-item.due-today{border-left:4px solid var(--teal)}
+  .review-item.due-tomorrow{border-left:4px solid var(--ink-faint)}
+  .review-item-info{flex:1}
+  .review-item-title{font-family:var(--serif);font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px}
+  .review-item-meta{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:11.5px;color:var(--ink-faint)}
+  .review-item-meta .badge{padding:2px 8px;border-radius:99px;font-weight:700}
+  .badge.due-today{background:var(--teal);color:#fff}
+  .badge.due-soon{background:var(--gold);color:#fff}
+  .badge.due-overdue{background:var(--vermillion);color:#fff}
+  .badge.due-tomorrow{background:var(--ink-faint);color:#fff}
+  .review-item-actions{display:flex;gap:8px;flex-shrink:0}
+  @media(max-width:600px){ .review-item{flex-direction:column;align-items:flex-start} .review-item-actions{width:100%} }
   /* ===== 错题本 ===== */
   .wrong-item{
     background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -970,6 +1002,7 @@ function goHome(){
       </div>
     </div>
     <div class="stats-row">${stats}</div>
+    ${renderReviewPanel()}
     <div class="section-title">练习与实战 <small>题库练习 · 错题本 · 会计分录实战</small></div>
     <div class="tool-grid">
       <div class="tool-card" onclick="startQuiz('bank')">
@@ -2153,6 +2186,135 @@ function masteredCount(){
   return allChapters.filter(c => isMastered(c.id)).length;
 }
 
+/* ==================== 艾宾浩斯遗忘曲线复习系统 ==================== */
+/* reviewLog: { [chId]: { firstLearn: timestamp, reviews: [timestamps...] } } */
+const REVIEW_KEY = "acct_review_v1";
+let reviewLog = JSON.parse(localStorage.getItem(REVIEW_KEY) || "{}");
+function saveReview(){ localStorage.setItem(REVIEW_KEY, JSON.stringify(reviewLog)); }
+
+/* 艾宾浩斯标准复习间隔（天）：1天→2天→4天→7天→15天→30天 */
+const EBBINGHAUS_INTERVALS = [1, 2, 4, 7, 15, 30];
+
+/* 记录章节学习/复习时间（在章节练习完成时调用） */
+function logReview(chId){
+  const now = Date.now();
+  if(!reviewLog[chId]){
+    reviewLog[chId] = { firstLearn: now, reviews: [now] };
+  } else {
+    reviewLog[chId].reviews.push(now);
+  }
+  saveReview();
+}
+
+/* 计算某章节下次应复习时间 */
+function nextReviewDate(chId){
+  const log = reviewLog[chId];
+  if(!log) return null;
+  const reviewCount = log.reviews.length;
+  /* 已完成复习次数 → 下一个间隔 */
+  const intervalIdx = Math.min(reviewCount, EBBINGHAUS_INTERVALS.length) - 1;
+  const lastTime = log.reviews[reviewCount - 1];
+  const nextIntervalDays = EBBINGHAUS_INTERVALS[Math.min(intervalIdx, EBBINGHAUS_INTERVALS.length - 1)];
+  return lastTime + nextIntervalDays * 24 * 60 * 60 * 1000;
+}
+
+/* 获取今日需要复习的章节列表（含未来到期预告） */
+function getTodayReviews(){
+  const today = Date.now();
+  const DAY = 24 * 60 * 60 * 1000;
+  const results = [];
+  allChapters.forEach(ch => {
+    /* 只要做过章节练习（有复习记录）就纳入艾宾浩斯复习系统 */
+    const log = reviewLog[ch.id];
+    if(!log) return;
+    const nextDate = nextReviewDate(ch.id);
+    const diffDays = (nextDate - today) / DAY;  // 正数=未来到期，负数=已逾期
+    /* 只显示：今日到期 + 已逾期 + 未来3天内即将到期 */
+    if(diffDays > 3) return;
+    const sub = DATA.find(s => s.chapters.some(c => c.id === ch.id));
+    let status, daysOverdue;
+    if(diffDays < 0){
+      daysOverdue = Math.floor(-diffDays);
+      status = daysOverdue <= 2 ? "即将遗忘" : "已逾期";
+    } else if(diffDays < 1){
+      daysOverdue = 0;
+      status = "今日到期";
+    } else {
+      daysOverdue = Math.round(diffDays);  // 未来N天
+      status = `${daysOverdue} 天后到期`;
+    }
+    results.push({
+      chId: ch.id,
+      chTitle: ch.title,
+      subId: sub.id,
+      subName: sub.name,
+      icon: sub.icon,
+      reviewCount: log.reviews.length,
+      daysOverdue: daysOverdue,
+      status: status
+    });
+  });
+  /* 排序：已逾期 > 即将遗忘 > 今日到期 > 未来到期（越近越靠前） */
+  return results.sort((a,b) => (a.daysOverdue - b.daysOverdue));
+}
+
+/* ==================== 艾宾浩斯复习建议面板渲染 ==================== */
+function renderReviewPanel(){
+  const reviews = getTodayReviews();
+  const mastered = masteredCount();
+  const total = allChapters.length;
+
+  /* 如果没有需要复习的章节，显示空状态 */
+  if(reviews.length === 0){
+    if(mastered === 0){
+      return `<div class="review-panel">
+        <div class="review-header">🧠 智能复习提醒</div>
+        <div class="review-empty">
+          <p>完成任意章节的「重点难点练习」后，系统将基于艾宾浩斯遗忘曲线自动生成复习计划，提醒你在最佳记忆巩固期回顾。</p>
+          <p class="hint">复习间隔：1天 → 2天 → 4天 → 7天 → 15天 → 30天</p>
+        </div>
+      </div>`;
+    }
+    return `<div class="review-panel">
+      <div class="review-header">🧠 智能复习提醒</div>
+      <div class="review-empty">
+        <p>🎉 当前没有到期的复习任务，记忆状态良好！</p>
+        <p class="hint">已掌握 ${mastered}/${total} 章，下次复习计划已自动安排。</p>
+      </div>
+    </div>`;
+  }
+
+  /* 有需要复习的章节 */
+  const reviewItems = reviews.map(r => {
+    const statusClass = r.status === "今日到期" ? "due-today" :
+                        r.status === "即将遗忘" ? "due-soon" :
+                        r.status === "已逾期" ? "due-overdue" : "due-tomorrow";
+    let statusText;
+    if(r.daysOverdue > 0) statusText = `已逾期 ${r.daysOverdue} 天`;
+    else if(r.daysOverdue === 0) statusText = "今日到期";
+    else statusText = r.status;  // "N 天后到期"
+    return `<div class="review-item ${statusClass}">
+      <div class="review-item-info">
+        <div class="review-item-title">${r.icon} ${r.subName} · ${r.chTitle}</div>
+        <div class="review-item-meta">
+          <span class="badge ${statusClass}">${statusText}</span>
+          <span>已复习 ${r.reviewCount} 次</span>
+        </div>
+      </div>
+      <div class="review-item-actions">
+        <button class="mini-btn" onclick="openChapter('${r.subId}','${r.chId}')">📖 重学内容</button>
+        <button class="mini-btn gold" onclick="startQuiz('chapter','${r.chId}')">✍️ 快速练习</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  return `<div class="review-panel">
+    <div class="review-header">🧠 智能复习提醒 <small>基于艾宾浩斯遗忘曲线</small></div>
+    <div class="review-tip">为对抗遗忘，请优先复习以下章节。及时巩固可大幅提升记忆保持率。</div>
+    ${reviewItems}
+  </div>`;
+}
+
 /* 当前练习会话 */
 let quizSession = null; // { list:[q...], idx, rightCount, mode:'bank'|'wrong' }
 
@@ -2552,6 +2714,12 @@ function nextQuestion(){
 function showResult(){
   const { list, rightCount, mode, chapterId, times } = quizSession;
   const pct = Math.round(rightCount/list.length*100);
+
+  /* 章节模式：自动记录本次复习时间到艾宾浩斯系统 */
+  if(mode === 'chapter' && chapterId){
+    logReview(chapterId);
+  }
+
   let verdict, color;
   if(pct >= 90){ verdict = "🎉 优秀！知识点已牢固掌握"; color = "var(--teal)"; }
   else if(pct >= 60){ verdict = "💪 及格，继续巩固薄弱环节"; color = "var(--gold)"; }
