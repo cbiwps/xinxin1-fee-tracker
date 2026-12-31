@@ -377,6 +377,48 @@
   .badge.due-tomorrow{background:var(--ink-faint);color:#fff}
   .review-item-actions{display:flex;gap:8px;flex-shrink:0}
   @media(max-width:600px){ .review-item{flex-direction:column;align-items:flex-start} .review-item-actions{width:100%} }
+  /* ===== 账号系统 ===== */
+  .user-badge{font-family:var(--sans);font-size:13px;color:var(--ink);font-weight:600}
+  .logout-btn{
+    font-family:var(--sans);font-size:12px;padding:5px 14px;border-radius:6px;cursor:pointer;
+    background:transparent;border:1px solid var(--line);color:var(--ink-soft);
+  }
+  .logout-btn:hover{border-color:var(--vermillion);color:var(--vermillion)}
+  .login-view{
+    min-height:calc(100vh - 120px);display:flex;align-items:center;justify-content:center;
+    padding:40px 20px;
+  }
+  .login-card{
+    width:100%;max-width:400px;background:#fff;border-radius:16px;padding:40px 36px;
+    box-shadow:0 8px 40px rgba(60,40,20,.12);text-align:center;border:1px solid var(--line);
+  }
+  .login-seal{
+    width:60px;height:60px;background:var(--cinnabar);color:#fff;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;font-family:var(--serif);
+    font-size:30px;font-weight:700;margin:0 auto 16px;
+  }
+  .login-title{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--ink);letter-spacing:4px}
+  .login-sub{font-family:var(--sans);font-size:12px;color:var(--ink-faint);margin-bottom:24px;letter-spacing:1px}
+  .login-tabs{display:flex;gap:0;margin-bottom:20px;border-bottom:2px solid var(--line)}
+  .login-tab{
+    flex:1;padding:10px;font-family:var(--sans);font-size:14px;cursor:pointer;
+    color:var(--ink-faint);border-bottom:2px solid transparent;margin-bottom:-2px;font-weight:600;
+  }
+  .login-tab.active{color:var(--cinnabar);border-bottom-color:var(--cinnabar)}
+  .login-form{display:flex;flex-direction:column;gap:12px}
+  .login-input{
+    width:100%;box-sizing:border-box;padding:12px 14px;font-family:var(--sans);font-size:14px;
+    border:1px solid var(--line);border-radius:8px;
+  }
+  .login-input:focus{outline:2px solid var(--cinnabar);border-color:var(--cinnabar)}
+  .login-msg{font-family:var(--sans);font-size:12.5px;min-height:18px}
+  .login-btn{
+    width:100%;padding:13px;font-family:var(--sans);font-size:15px;font-weight:700;
+    background:var(--cinnabar);color:#fff;border:none;border-radius:8px;cursor:pointer;
+    letter-spacing:2px;
+  }
+  .login-btn:hover{background:#a83a2a}
+  .login-tip{font-family:var(--sans);font-size:11.5px;color:var(--ink-faint);margin-top:18px;line-height:1.7}
   /* ===== 费曼学习法 ===== */
   .feynman-panel{
     margin:22px 0 26px;padding:24px 28px;border-radius:14px;text-align:left;
@@ -501,6 +543,8 @@
   </div>
   <div class="header-right">
     <div class="progress-badge">已完成 <b id="hdrDone">0</b> / <span id="hdrTotal">0</span> 章</div>
+    <div class="user-badge" id="userBadge"></div>
+    <button class="logout-btn" id="logoutBtn" onclick="logoutUser()">退出</button>
   </div>
 </header>
 
@@ -982,11 +1026,61 @@ const DATA = [
   }
 ];
 
-/* ==================== 状态与存储 ==================== */
+/* ==================== 账号系统 ==================== */
+const USERS_KEY = "acct_users_v1";
+const SESSION_KEY = "acct_session_v1";
+
+/* 用户表：{ [username]: { pass: string, createdAt: number } } */
+let userTable = JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+/* 当前登录用户名 */
+let currentUser = localStorage.getItem(SESSION_KEY) || null;
+
+/* 按当前用户名隔离的存储键 */
+function ukey(base){ return currentUser ? base + "__" + currentUser : base; }
+/* 用户是否已登录 */
+function isLoggedIn(){ return !!currentUser; }
+
+/* 注册新用户 */
+function registerUser(username, password){
+  username = username.trim();
+  if(!username || !password) return { ok:false, msg:"用户名和密码不能为空" };
+  if(username.length < 3) return { ok:false, msg:"用户名至少 3 个字符" };
+  if(password.length < 3) return { ok:false, msg:"密码至少 3 位" };
+  if(userTable[username]) return { ok:false, msg:"该用户名已被注册，请直接登录" };
+  userTable[username] = { pass: password, createdAt: Date.now() };
+  localStorage.setItem(USERS_KEY, JSON.stringify(userTable));
+  return { ok:true, msg:"注册成功" };
+}
+/* 登录 */
+function loginUser(username, password){
+  username = username.trim();
+  if(!userTable[username]) return { ok:false, msg:"用户名不存在，请先注册" };
+  if(userTable[username].pass !== password) return { ok:false, msg:"密码错误，请重试" };
+  return { ok:true, msg:"登录成功" };
+}
+/* 退出登录 */
+function logoutUser(){
+  currentUser = null;
+  localStorage.removeItem(SESSION_KEY);
+  /* 清空内存数据，回到登录页 */
+  doneMap = {}; wrongMap = {}; histStat = {total:0,right:0}; chStat = {}; reviewLog = {};
+  showLoginPage();
+}
+
+/* ==================== 状态与存储（按用户隔离） ==================== */
 const STORE_KEY = "acct_learn_v1";
-let doneMap = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
-function saveDone(){ localStorage.setItem(STORE_KEY, JSON.stringify(doneMap)); }
+let doneMap = {};
+function saveDone(){ localStorage.setItem(ukey(STORE_KEY), JSON.stringify(doneMap)); }
 const allChapters = DATA.flatMap(s => s.chapters);
+
+/* 加载当前用户的全部学习数据 */
+function loadUserData(){
+  doneMap = JSON.parse(localStorage.getItem(ukey(STORE_KEY)) || "{}");
+  wrongMap = JSON.parse(localStorage.getItem(ukey(WRONG_KEY)) || "{}");
+  histStat = JSON.parse(localStorage.getItem(ukey(HIST_KEY)) || '{"total":0,"right":0}');
+  chStat = JSON.parse(localStorage.getItem(ukey(CHSTAT_KEY)) || "{}");
+  reviewLog = JSON.parse(localStorage.getItem(ukey(REVIEW_KEY)) || "{}");
+}
 
 /* ==================== 渲染 ==================== */
 const sidebar = document.getElementById("sidebar");
@@ -1024,6 +1118,8 @@ function toggleToc(){
 function renderHeader(){
   document.getElementById("hdrDone").textContent = masteredCount();
   document.getElementById("hdrTotal").textContent = allChapters.length;
+  const badge = document.getElementById("userBadge");
+  if(badge && currentUser) badge.textContent = "👤 " + currentUser;
 }
 
 function goHome(){
@@ -2227,20 +2323,20 @@ const JOURNAL = [
    exp:"确认收入同期结转成本：主营业务成本增加（费用）记借方；库存商品（资产）减少记贷方。"},
 ];
 
-/* ==================== 错题本 & 答题状态存储 ==================== */
+/* ==================== 错题本 & 答题状态存储（按用户隔离） ==================== */
 const WRONG_KEY = "acct_wrong_v1";
 const HIST_KEY  = "acct_hist_v1";
 /* wrongMap: { [qid]: {pick:idx, time:ms} }  —— 答错才收录；答对且已在错题本里则移除 */
-let wrongMap = JSON.parse(localStorage.getItem(WRONG_KEY) || "{}");
-function saveWrong(){ localStorage.setItem(WRONG_KEY, JSON.stringify(wrongMap)); }
+let wrongMap = {};
+function saveWrong(){ localStorage.setItem(ukey(WRONG_KEY), JSON.stringify(wrongMap)); }
 /* hist: { total, right } */
-let histStat = JSON.parse(localStorage.getItem(HIST_KEY) || '{"total":0,"right":0}');
-function saveHist(){ localStorage.setItem(HIST_KEY, JSON.stringify(histStat)); }
+let histStat = {total:0, right:0};
+function saveHist(){ localStorage.setItem(ukey(HIST_KEY), JSON.stringify(histStat)); }
 
 /* chStat: { [chId]: {total, right} } —— 按章节累计答题，用于自动判定「掌握」 */
 const CHSTAT_KEY = "acct_chstat_v1";
-let chStat = JSON.parse(localStorage.getItem(CHSTAT_KEY) || "{}");
-function saveChStat(){ localStorage.setItem(CHSTAT_KEY, JSON.stringify(chStat)); }
+let chStat = {};
+function saveChStat(){ localStorage.setItem(ukey(CHSTAT_KEY), JSON.stringify(chStat)); }
 /* 每章题目数 */
 function chQCount(chId){ return QUIZ.filter(q => q.ch === chId).length; }
 /* 掌握判定：做过本章全部题 且 正确率≥80% */
@@ -2258,8 +2354,8 @@ function masteredCount(){
 /* ==================== 艾宾浩斯遗忘曲线复习系统 ==================== */
 /* reviewLog: { [chId]: { firstLearn: timestamp, reviews: [timestamps...] } } */
 const REVIEW_KEY = "acct_review_v1";
-let reviewLog = JSON.parse(localStorage.getItem(REVIEW_KEY) || "{}");
-function saveReview(){ localStorage.setItem(REVIEW_KEY, JSON.stringify(reviewLog)); }
+let reviewLog = {};
+function saveReview(){ localStorage.setItem(ukey(REVIEW_KEY), JSON.stringify(reviewLog)); }
 
 /* 艾宾浩斯标准复习间隔（天）：1天→2天→4天→7天→15天→30天 */
 const EBBINGHAUS_INTERVALS = [1, 2, 4, 7, 15, 30];
@@ -3100,8 +3196,75 @@ function evalFeynman(){
   </div>`;
 }
 
+/* ==================== 登录页 ==================== */
+function showLoginPage(){
+  sidebar.innerHTML = "";
+  document.querySelector(".shell").style.display = "none";
+  document.querySelector("header").style.display = "none";
+  main.innerHTML = `
+  <div class="login-view">
+    <div class="login-card">
+      <div class="login-seal">计</div>
+      <div class="login-title">计学典</div>
+      <div class="login-sub">初级会计职称 · 备考精讲</div>
+      <div class="login-tabs">
+        <div class="login-tab active" id="tabLogin" onclick="switchLoginTab('login')">登录</div>
+        <div class="login-tab" id="tabRegister" onclick="switchLoginTab('register')">注册</div>
+      </div>
+      <div class="login-form">
+        <input type="text" id="loginUser" class="login-input" placeholder="用户名（至少3位）" autocomplete="username">
+        <input type="password" id="loginPass" class="login-input" placeholder="密码（至少3位）" autocomplete="current-password">
+        <div id="loginMsg" class="login-msg"></div>
+        <button class="login-btn" id="loginBtn" onclick="handleLogin()">登 录</button>
+      </div>
+      <div class="login-tip">每个账号的学习进度、错题本、复习记录都会独立保存，换设备登录即可继续。</div>
+    </div>
+  </div>`;
+}
+
+let loginMode = "login";
+function switchLoginTab(mode){
+  loginMode = mode;
+  document.getElementById("tabLogin").classList.toggle("active", mode==="login");
+  document.getElementById("tabRegister").classList.toggle("active", mode==="register");
+  document.getElementById("loginBtn").textContent = mode==="login" ? "登 录" : "注 册 并 登 录";
+  document.getElementById("loginMsg").textContent = "";
+}
+
+function handleLogin(){
+  const u = document.getElementById("loginUser").value;
+  const p = document.getElementById("loginPass").value;
+  const msgEl = document.getElementById("loginMsg");
+  if(loginMode === "register"){
+    const r = registerUser(u, p);
+    if(!r.ok){ msgEl.textContent = r.msg; msgEl.style.color = "var(--vermillion)"; return; }
+    /* 注册成功后自动登录 */
+  }
+  const r = loginUser(u, p);
+  if(!r.ok){ msgEl.textContent = r.msg; msgEl.style.color = "var(--vermillion)"; return; }
+  /* 登录成功 */
+  currentUser = u.trim();
+  localStorage.setItem(SESSION_KEY, currentUser);
+  loadUserData();
+  document.querySelector(".shell").style.display = "";
+  document.querySelector("header").style.display = "";
+  tocOpen = false;
+  goHome();
+}
+
+/* 登录成功后进入主页时的初始化 */
+function enterApp(){
+  tocOpen = false;
+  goHome();
+}
+
 /* ==================== 启动 ==================== */
-goHome();
+if(isLoggedIn()){
+  loadUserData();
+  enterApp();
+} else {
+  showLoginPage();
+}
 </script>
 </body>
 </html>
