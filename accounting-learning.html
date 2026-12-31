@@ -2090,9 +2090,9 @@ function renderQuestion(){
   const sub = subName(q.sub);
   const chTitle = DATA.flatMap(s=>s.chapters).find(c=>c.id===q.ch)?.title || "";
   const keys = ["A","B","C","D"];
-  /* 仅在第一轮（idx=0，刚进入练习）时滚动到顶部；
+  /* 进入本轮第 1 题时，把题目卡片直接滚到视口顶部（而非只滚到页面顶端露出面包屑）；
      点「下一题」时保持当前滚动位置，让题目原地切换 */
-  const scrollTop = (idx === 0);
+  const scrollToCard = (idx === 0);
   main.innerHTML = `
   <div class="view show">
     <div class="breadcrumb"><a onclick="openPractice()">练习中心</a> / ${quizSession.mode==='wrong'?'错题重做':(quizSession.mode==='chapter'?'本章重点难点练习':'题库练习')}</div>
@@ -2101,7 +2101,7 @@ function renderQuestion(){
       <div class="bar"><i style="width:${(idx)/list.length*100}%"></i></div>
       <span>已答对 ${quizSession.rightCount}</span>
     </div>
-    <div class="q-card">
+    <div class="q-card" id="qCard">
       <div class="q-meta">${sub} · ${chTitle} · ${q.type==='single'?'单选题':'判断题'}</div>
       <div class="q-stem">${idx+1}. ${q.stem}</div>
       <div id="opts">
@@ -2117,7 +2117,13 @@ function renderQuestion(){
       </div>
     </div>
   </div>`;
-  if(scrollTop) window.scrollTo({top:0});
+  /* 进入本轮第 1 题时：把题目卡片直接滚到视口顶部（而非页面最顶端露出面包屑） */
+  if(scrollToCard){
+    requestAnimationFrame(() => {
+      const card = document.getElementById("qCard");
+      if(card) card.scrollIntoView({block:"start", behavior:"instant"});
+    });
+  }
 }
 
 function answer(pick){
