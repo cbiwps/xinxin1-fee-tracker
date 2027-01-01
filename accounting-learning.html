@@ -4923,7 +4923,7 @@ function renderQuestion(){
     if(prevAnswer){
       cls += " disabled";
       if(prevAnswer.correctSet.includes(i)) cls += " correct";
-      else if(prevAnswer.pickedSet.includes(i)) cls += " wrong";
+      else if(prevAnswer.pickSet.includes(i)) cls += " wrong";
     } else {
       clickAttr = ` onclick="${multi?`toggleMulti(${i})`:`answer(${i})`}"`;
     }
@@ -5062,7 +5062,7 @@ function gradeUserAnswer(pick){
   saveWrong();
 
   // 记录本题答案到 answeredMap（供返回查看）
-  quizSession.answeredMap[idx] = { pickSet, correctSet, ok };
+  quizSession.answeredMap[idx] = { pickSet: pickedSet, correctSet, ok };
   if(ok) quizSession.rightCount++;
 
   /* 播放音效 + 触发庆祝动画（不停留跳转，原地显示结果） */
