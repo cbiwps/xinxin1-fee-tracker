@@ -310,6 +310,36 @@
   .q-opt.disabled{pointer-events:none;opacity:.85}
   .q-opt.picked{border-color:var(--gold);background:#fbf3e0}
   .q-opt.picked .key{background:var(--gold);border-color:var(--gold);color:#fff}
+
+  /* 反馈横幅（答对/答错即时反馈） */
+  .feedback-banner{
+    display:flex;align-items:center;gap:14px;padding:14px 20px;border-radius:12px;
+    margin:14px 0 18px;animation:slideDown .35s ease-out;
+  }
+  .feedback-banner.fb-ok{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border:1.5px solid #66bb6a}
+  .feedback-banner.fb-no{background:linear-gradient(135deg,#fff3e0,#ffe0b2);border:1.5px solid #ffa726}
+  .fb-emoji{font-size:32px;line-height:1}
+  .fb-title{font-weight:700;font-size:15.5px;color:var(--ink)}
+  .fb-sub{font-size:12px;color:var(--ink-faint);margin-top:3px}
+  @keyframes slideDown{
+    from{opacity:0;transform:translateY(-10px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  @keyframes popIn{
+    0%{transform:scale(0)}
+    60%{transform:scale(1.2)}
+    100%{transform:scale(1)}
+  }
+  .fb-emoji{animation:popIn .5s ease-out}
+
+  /* 庆祝粒子（答对时从右上角飘落） */
+  .confetti{
+    position:fixed;width:10px;height:10px;top:-10px;z-index:9999;pointer-events:none;
+    animation:confettiFall linear forwards;
+  }
+  @keyframes confettiFall{
+    to{transform:translateY(110vh) rotate(720deg);opacity:0}
+  }
   .q-explain{
     display:none;margin-top:18px;padding:16px 20px;border-radius:10px;
     background:#fbf3e0;border:1px solid #e6d5a8;border-left:4px solid var(--gold);
@@ -4884,7 +4914,7 @@ function renderQuestion(){
   const scrollToCard = (idx === 0);
   const multiHint = multi ? `<div style="margin:6px 0 12px;font-size:12px;color:var(--gold)">📌 本题为${typeLabel(q.type)}，至少选择 2 个选项${q.type==='indef'?'（也可能只有 1 个正确答案）':''}，选完后点击「提交本题」。</div>` : "";
   /* 上一题按钮：只在 idx>0 时显示 */
-  const prevBtn = idx > 0 ? `<button class="mini-btn" style="padding:10px 24px;font-size:13px" onclick="prevQuestion()">← 上一题</button>` : "";
+  const prevBtn = idx > 0 ? `<button class="mini-btn" style="padding:12px 26px;font-size:14px" onclick="prevQuestion()">← 上一题</button>` : "";
 
   /* 选项渲染：已答题时显示对错颜色、不可点击；未答题时可点击 */
   const optsHtml = q.opts.map((o,i)=>{
@@ -4900,6 +4930,26 @@ function renderQuestion(){
     return `<div class="${cls}" id="opt${i}"${clickAttr}><span class="key">${keys[i]}</span><span>${o}</span></div>`;
   }).join("");
 
+  /* 反馈横幅：答对/答错的即时表扬或鼓励 */
+  let feedbackBanner = "";
+  if(prevAnswer){
+    if(prevAnswer.ok){
+      const praises = ["🎉 回答正确！太棒了", "✨ 恭喜答对，继续保持", "🌟 完美！知识掌握得很扎实", "💯 又对一题，手感火热"];
+      const praise = praises[Math.floor(Math.random()*praises.length)];
+      feedbackBanner = `<div class="feedback-banner fb-ok">
+        <div class="fb-emoji">🎉</div>
+        <div><div class="fb-title">${praise}</div><div class="fb-sub">用时 ${(quizSession.times.find(t=>t.idx===idx)?.sec||0).toFixed(1)} 秒 · 已答对 ${quizSession.rightCount} 题</div></div>
+      </div>`;
+    } else {
+      const encouragements = ["💪 别灰心，看解析学一下", "📖 这题错了没关系，记住考点", "🔄 错题是进步的阶梯"];
+      const enc = encouragements[Math.floor(Math.random()*encouragements.length)];
+      feedbackBanner = `<div class="feedback-banner fb-no">
+        <div class="fb-emoji">📚</div>
+        <div><div class="fb-title">${enc}</div><div class="fb-sub">本题已收入错题本，稍后可重做</div></div>
+      </div>`;
+    }
+  }
+
   /* 已答题：解析默认展开；未答题：解析默认隐藏 + 多选提交按钮 */
   const explainHtml = prevAnswer
     ? `<div class="q-explain show" id="explain">
@@ -4912,12 +4962,14 @@ function renderQuestion(){
          <p>${q.exp}</p>
          <p style="margin-top:6px;font-family:var(--sans);font-size:12px">正确答案：<b style="color:var(--teal)">${ansToStr(q)}. ${ansArr(q).map(i=>q.opts[i]).join("；")}</b></p>
        </div>
-       ${multi?`<div style="text-align:center;margin-top:12px"><button class="mini-btn gold" style="padding:10px 28px;font-size:14px" onclick="submitMulti()">✅ 提交本题</button></div>`:""}`;
+       ${multi?`<div style="text-align:center;margin-top:12px"><button class="mini-btn gold" style="padding:12px 28px;font-size:14px" onclick="submitMulti()">✅ 提交本题</button></div>`:""}`;
 
   /* 底部按钮区 */
-  const footerHtml = `<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+  const isLast = idx >= list.length - 1;
+  const nextLabel = isLast ? "查看本轮成绩 →" : "下一题 →";
+  const footerHtml = `<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
     ${prevBtn}
-    ${prevAnswer ? `<button class="mini-btn gold" style="padding:10px 24px;font-size:13px" onclick="nextQuestion()">${idx>=list.length-1?'查看本轮成绩 →':'下一题 →'}</button>` : ''}
+    ${prevAnswer ? `<button class="mini-btn gold" style="padding:12px 30px;font-size:14px" onclick="nextQuestion()">${nextLabel}</button>` : ''}
   </div>`;
 
   main.innerHTML = `
@@ -4933,6 +4985,7 @@ function renderQuestion(){
       <div class="q-meta">${sub} · ${chTitle} · ${typeLabel(q.type)}${prevAnswer?' · <span style="color:var(--teal)">✓ 已答</span>':''}</div>
       <div class="q-stem">${idx+1}. ${q.stem}</div>
       ${multiHint}
+      ${feedbackBanner}
       <div id="opts">${optsHtml}</div>
       ${explainHtml}
       ${footerHtml}
@@ -5012,8 +5065,12 @@ function gradeUserAnswer(pick){
   quizSession.answeredMap[idx] = { pickSet, correctSet, ok };
   if(ok) quizSession.rightCount++;
 
-  // 直接跳到下一题（已答题在返回时显示对错颜色）
-  nextQuestion();
+  /* 播放音效 + 触发庆祝动画（不停留跳转，原地显示结果） */
+  playFeedback(ok);
+  if(ok) celebrateSuccess();
+
+  /* 原地重渲染当前题：显示对错颜色 + 解析 + 下一题按钮 */
+  renderQuestion();
 }
 
 /* 上一题：回退到前一题（无论是否已答） */
@@ -5021,6 +5078,61 @@ function prevQuestion(){
   if(quizSession.idx > 0){
     quizSession.idx--;
     renderQuestion();
+  }
+}
+
+/* ========== 音效系统（Web Audio API，无需外部文件） ========== */
+let audioCtx = null;
+function getAudioCtx(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; }
+  }
+  return audioCtx;
+}
+/* 播放一个音符：频率 + 持续时间 + 类型 */
+function playTone(freq, duration, type='sine', delay=0, volume=0.15){
+  const ctx = getAudioCtx();
+  if(!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(volume, ctx.currentTime + delay);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(ctx.currentTime + delay);
+  osc.stop(ctx.currentTime + delay + duration);
+}
+/* 答对音效：上行三音（C-E-G），愉悦 */
+function playCorrect(){
+  playTone(523.25, 0.15, 'sine', 0);        // C5
+  playTone(659.25, 0.15, 'sine', 0.12);    // E5
+  playTone(783.99, 0.25, 'sine', 0.24);    // G5
+}
+/* 答错音效：下行低音 */
+function playWrong(){
+  playTone(300, 0.2, 'triangle', 0);
+  playTone(200, 0.3, 'triangle', 0.15);
+}
+/* 统一反馈入口 */
+function playFeedback(ok){
+  if(ok) playCorrect(); else playWrong();
+}
+
+/* ========== 庆祝粒子（答对时飘落） ========== */
+function celebrateSuccess(){
+  const colors = ['#ffd700','#ff6b6b','#4ecdc4','#a8e6cf','#ff8b94','#c7ceea','#ffb347'];
+  for(let i=0;i<24;i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random()*100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration = (1.5 + Math.random()*1.5) + 's';
+    c.style.animationDelay = (Math.random()*0.3) + 's';
+    c.style.borderRadius = Math.random()>0.5 ? '50%' : '2px';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(), 3500);
   }
 }
 
