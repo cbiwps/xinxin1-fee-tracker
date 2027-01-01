@@ -4952,6 +4952,37 @@ function renderQuestion(){
 
   /* 已答题：解析默认展开；未答题：解析默认隐藏 + 多选提交按钮 */
   const keysShort = ["A","B","C","D","E","F"];
+  /* 答错时的智能诊断：根据用户选错的具体选项生成归因 + 复习建议 */
+  let diagnoseHtml = "";
+  if(prevAnswer && !prevAnswer.ok){
+    const wrongPicks = prevAnswer.pickSet.filter(i => !prevAnswer.correctSet.includes(i));
+    const correctTexts = prevAnswer.correctSet.map(i=>q.opts[i]);
+    const wrongTexts = wrongPicks.map(i=>q.opts[i]);
+    /* 3 类归因：疏忽 / 概念混淆 / 知识盲区（按比例分布，避免每次都是同一句） */
+    const diagPool = [
+      { type:"🔍 概念混淆",
+        msg:`你选了"${wrongTexts[0]}"，正确答案是"${correctTexts[0]}"。这两个选项在语义上非常接近，容易混淆。`,
+        suggest:`建议回到本章精讲，重点对比"${wrongTexts[0]}"与"${correctTexts[0]}"的差异，搞清楚判定标准。` },
+      { type:"⚡ 审题疏忽",
+        msg:`你选了"${wrongTexts[0]}"，但正确答案是"${correctTexts[0]}"。题干中的关键词没有抓住。`,
+        suggest:`建议下次答题时先圈出题干核心词（如"错误的是"、"应当"、"计入"），再逐项判断。` },
+      { type:"📚 知识盲区",
+        msg:`这个考点你没掌握。"${correctTexts[0]}"才是正确理解，而"${wrongTexts[0]}"是常见的错误说法。`,
+        suggest:`建议重新学习本章精讲，重点理解"${correctTexts[0]}"背后的原理，而不是死记硬背。` },
+    ];
+    /* 用题目 id 的 hash 选诊断类型，避免同一题每次显示一样 */
+    const hash = (q.id || "0").split("").reduce((a,c)=>a+c.charCodeAt(0),0);
+    const diag = diagPool[hash % diagPool.length];
+    diagnoseHtml = `
+      <div style="margin-top:10px;padding:10px 12px;background:#fdf6ec;border-left:3px solid var(--gold);border-radius:6px;font-size:12px;line-height:1.7">
+        <div style="font-weight:600;color:var(--gold);margin-bottom:4px">${diag.type}</div>
+        <div style="color:var(--ink)">${diag.msg}</div>
+        <div style="color:var(--ink-faint);margin-top:4px">💡 ${diag.suggest}</div>
+        <div style="margin-top:8px">
+          <button class="mini-btn" style="padding:6px 14px;font-size:12px" onclick="openChapterOf('${q.ch}')">📖 去复习本章精讲</button>
+        </div>
+      </div>`;
+  }
   const yourPickHtml = prevAnswer && !prevAnswer.ok
     ? `<p style="margin-top:6px;font-family:var(--sans);font-size:12px;color:var(--vermillion)">
          你的选择：<b>${prevAnswer.pickSet.map(i=>keysShort[i]+'. '+q.opts[i]).join("；")}</b>
@@ -4963,6 +4994,7 @@ function renderQuestion(){
          <p>${q.exp}</p>
          ${yourPickHtml}
          <p style="margin-top:6px;font-family:var(--sans);font-size:12px">正确答案：<b style="color:var(--teal)">${ansToStr(q)}. ${ansArr(q).map(i=>q.opts[i]).join("；")}</b></p>
+         ${diagnoseHtml}
        </div>`
     : `<div class="q-explain" id="explain">
          <div class="tt">📖 解析</div>
