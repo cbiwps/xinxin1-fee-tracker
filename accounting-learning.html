@@ -340,6 +340,23 @@
   @keyframes confettiFall{
     to{transform:translateY(110vh) rotate(720deg);opacity:0}
   }
+  @keyframes flashFade{
+    from{opacity:1}
+    to{opacity:0}
+  }
+  /* 连对徽章（答对时右上角弹出） */
+  .streak-badge{
+    position:fixed;top:80px;right:20px;z-index:9997;
+    background:linear-gradient(135deg,#ffd700,#ff8c00);color:#fff;
+    padding:10px 18px;border-radius:30px;font-weight:700;font-size:14px;
+    box-shadow:0 4px 15px rgba(255,140,0,0.4);
+    animation:streakPop 0.6s ease-out;
+  }
+  @keyframes streakPop{
+    0%{transform:scale(0) rotate(-10deg);opacity:0}
+    60%{transform:scale(1.2) rotate(5deg);opacity:1}
+    100%{transform:scale(1) rotate(0);opacity:1}
+  }
   .q-explain{
     display:none;margin-top:18px;padding:16px 20px;border-radius:10px;
     background:#fbf3e0;border:1px solid #e6d5a8;border-left:4px solid var(--gold);
@@ -4512,7 +4529,7 @@ function openSea(){
 /* 题海通用答题：接收自定义题目列表与标题 */
 function startSeaQuiz(list, title){
   if(!list || list.length === 0){ alert("该分类下暂无题目"); return; }
-  quizSession = { list, idx:0, rightCount:0, mode:'sea', chapterId:null, times:[], title, answeredMap:{}, seenSet:new Set() };
+  quizSession = { list, idx:0, rightCount:0, mode:'sea', chapterId:null, times:[], title, answeredMap:{}, seenSet:new Set(), streak:0 };
   renderQuestion();
 }
 
@@ -4868,7 +4885,7 @@ function startQuiz(mode, chapterId){
   } else {
     list = [...QUIZ].sort(() => Math.random() - 0.5).slice(0, 10);
   }
-  quizSession = { list, idx:0, rightCount:0, mode, chapterId, times:[], answeredMap:{}, seenSet:new Set() };
+  quizSession = { list, idx:0, rightCount:0, mode, chapterId, times:[], answeredMap:{}, seenSet:new Set(), streak:0 };
   renderQuestion();
 }
 
@@ -4934,11 +4951,21 @@ function renderQuestion(){
   let feedbackBanner = "";
   if(prevAnswer){
     if(prevAnswer.ok){
-      const praises = ["🎉 回答正确！太棒了", "✨ 恭喜答对，继续保持", "🌟 完美！知识掌握得很扎实", "💯 又对一题，手感火热"];
-      const praise = praises[Math.floor(Math.random()*praises.length)];
+      /* 根据连对数选择表扬文案 */
+      const streak = quizSession.streak || 1;
+      let praises;
+      if(streak >= 5){
+        praises = ["💎 连对 X 题！手感爆棚！", "🏆 太厉害了！X 连对！", "🌟 学霸模式开启！连对 X 题"];
+      } else if(streak >= 3){
+        praises = ["🔥 连对 X 题，状态在线！", "✨ 恭喜！已经连对 X 题了", "⚡ 手感火热，X 连对！"];
+      } else {
+        praises = ["🎉 回答正确！太棒了", "✨ 恭喜答对，继续保持", "🌟 完美！知识掌握得很扎实", "💯 又对一题，手感火热"];
+      }
+      const praiseTpl = praises[Math.floor(Math.random()*praises.length)];
+      const praise = praiseTpl.replace(/X/g, streak);
       feedbackBanner = `<div class="feedback-banner fb-ok">
         <div class="fb-emoji">🎉</div>
-        <div><div class="fb-title">${praise}</div><div class="fb-sub">用时 ${(quizSession.times.find(t=>t.idx===idx)?.sec||0).toFixed(1)} 秒 · 已答对 ${quizSession.rightCount} 题</div></div>
+        <div><div class="fb-title">${praise}</div><div class="fb-sub">用时 ${(quizSession.times.find(t=>t.idx===idx)?.sec||0).toFixed(1)} 秒 · 已答对 ${quizSession.rightCount} 题${streak>=3?` · 🔥 连对 ${streak} 题`:''}</div></div>
       </div>`;
     } else {
       const encouragements = ["💪 别灰心，看解析学一下", "📖 这题错了没关系，记住考点", "🔄 错题是进步的阶梯"];
@@ -5104,12 +5131,35 @@ function gradeUserAnswer(pick){
   quizSession.answeredMap[idx] = { pickSet: pickedSet, correctSet, ok };
   if(ok) quizSession.rightCount++;
 
-  /* 播放音效 + 触发庆祝动画（不停留跳转，原地显示结果） */
-  playFeedback(ok);
-  if(ok) celebrateSuccess();
+  /* 维护连对计数器 */
+  if(!quizSession.streak) quizSession.streak = 0;
+  if(ok){
+    quizSession.streak++;
+  } else {
+    quizSession.streak = 0;
+  }
+
+  /* 播放音效 + 触发庆祝动画（按连对数升级） */
+  playFeedback(ok, quizSession.streak);
+  if(ok) celebrateSuccess(quizSession.streak);
+
+  /* 连对 3+ 弹出徽章 */
+  if(ok && quizSession.streak >= 3){
+    showStreakBadge(quizSession.streak);
+  }
 
   /* 原地重渲染当前题：显示对错颜色 + 解析 + 下一题按钮 */
   renderQuestion();
+}
+
+/* 连对徽章弹出 */
+function showStreakBadge(streak){
+  const b = document.createElement('div');
+  b.className = 'streak-badge';
+  const msgs = {3: '🔥 连对 3 题！', 4: '🔥 连对 4 题！', 5: '💎 连对 5 题，太厉害了！'};
+  b.textContent = msgs[streak] || `🔥 连对 ${streak} 题！`;
+  document.body.appendChild(b);
+  setTimeout(()=>b.remove(), 2500);
 }
 
 /* 上一题：回退到前一题（无论是否已答） */
@@ -5143,11 +5193,29 @@ function playTone(freq, duration, type='sine', delay=0, volume=0.15){
   osc.start(ctx.currentTime + delay);
   osc.stop(ctx.currentTime + delay + duration);
 }
-/* 答对音效：上行三音（C-E-G），愉悦 */
-function playCorrect(){
-  playTone(523.25, 0.15, 'sine', 0);        // C5
-  playTone(659.25, 0.15, 'sine', 0.12);    // E5
-  playTone(783.99, 0.25, 'sine', 0.24);    // G5
+/* 答对音效：根据连对数升级（1-2 普通 / 3-4 升调 / 5+ 华丽和弦） */
+function playCorrect(streak=1){
+  if(streak >= 5){
+    /* 5连对：C-E-G-C-E 华丽五音上行 */
+    playTone(523.25, 0.12, 'sine', 0);
+    playTone(659.25, 0.12, 'sine', 0.1);
+    playTone(783.99, 0.12, 'sine', 0.2);
+    playTone(1046.5, 0.12, 'sine', 0.3);
+    playTone(1318.5, 0.3, 'sine', 0.4);
+    /* 叠加和声 */
+    playTone(261.63, 0.4, 'triangle', 0, 0.08);
+  } else if(streak >= 3){
+    /* 3-4连对：C-E-G 三音上行（比普通多一个高音） */
+    playTone(523.25, 0.13, 'sine', 0);
+    playTone(659.25, 0.13, 'sine', 0.1);
+    playTone(783.99, 0.13, 'sine', 0.2);
+    playTone(1046.5, 0.25, 'sine', 0.3);
+  } else {
+    /* 普通：C-E-G 三音 */
+    playTone(523.25, 0.15, 'sine', 0);
+    playTone(659.25, 0.15, 'sine', 0.12);
+    playTone(783.99, 0.25, 'sine', 0.24);
+  }
 }
 /* 答错音效：下行低音 */
 function playWrong(){
@@ -5155,14 +5223,18 @@ function playWrong(){
   playTone(200, 0.3, 'triangle', 0.15);
 }
 /* 统一反馈入口 */
-function playFeedback(ok){
-  if(ok) playCorrect(); else playWrong();
+function playFeedback(ok, streak=1){
+  if(ok) playCorrect(streak); else playWrong();
 }
 
 /* ========== 庆祝粒子（答对时飘落） ========== */
-function celebrateSuccess(){
-  const colors = ['#ffd700','#ff6b6b','#4ecdc4','#a8e6cf','#ff8b94','#c7ceea','#ffb347'];
-  for(let i=0;i<24;i++){
+function celebrateSuccess(streak=1){
+  const colors = ['#ffd700','#ff6b6b','#4ecdc4','#a8e6cf','#ff8b94','#c7ceea','#ffb347','#95e1d3','#fce38a','#eaffd0'];
+  /* 普通24个粒子；连对3+ 增加到40个；连对5+ 增加到80个 + 星星 */
+  let count = 24;
+  if(streak >= 5) count = 80;
+  else if(streak >= 3) count = 40;
+  for(let i=0;i<count;i++){
     const c = document.createElement('div');
     c.className = 'confetti';
     c.style.left = Math.random()*100 + 'vw';
@@ -5170,8 +5242,36 @@ function celebrateSuccess(){
     c.style.animationDuration = (1.5 + Math.random()*1.5) + 's';
     c.style.animationDelay = (Math.random()*0.3) + 's';
     c.style.borderRadius = Math.random()>0.5 ? '50%' : '2px';
+    c.style.width = (6 + Math.random()*10) + 'px';
+    c.style.height = (6 + Math.random()*10) + 'px';
     document.body.appendChild(c);
     setTimeout(()=>c.remove(), 3500);
+  }
+  /* 连对3+：额外飘星星 emoji */
+  if(streak >= 3){
+    const emojis = ['⭐','✨','🌟','💫'];
+    for(let i=0;i<8;i++){
+      const s = document.createElement('div');
+      s.className = 'confetti';
+      s.style.left = Math.random()*100 + 'vw';
+      s.style.top = Math.random()*20 + 'vh';
+      s.style.fontSize = (20 + Math.random()*16) + 'px';
+      s.style.background = 'transparent';
+      s.style.borderRadius = '0';
+      s.style.animationDuration = (2 + Math.random()*2) + 's';
+      s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      document.body.appendChild(s);
+      setTimeout(()=>s.remove(), 4500);
+    }
+  }
+  /* 连对5+：屏幕中心闪光 */
+  if(streak >= 5){
+    const flash = document.createElement('div');
+    flash.style.cssText = `position:fixed;inset:0;z-index:9998;pointer-events:none;
+      background:radial-gradient(circle, rgba(255,215,0,0.3) 0%, transparent 70%);
+      animation:flashFade 0.8s ease-out`;
+    document.body.appendChild(flash);
+    setTimeout(()=>flash.remove(), 800);
   }
 }
 
